@@ -27,17 +27,17 @@ export class UserController {
     }
   };
 
-  getSuggestions = async (req: Request, res: Response, next: NextFunction) => {
-    try {
-      const { profiles, metaData } = await this.userService.getSuggestions(
-        req.user!.id,
-        req.query as unknown as GetSuggestionsDto,
-      );
-      return res.status(200).json({ success: true, data: profiles, metaData });
-    } catch (error) {
-      return next(error);
-    }
-  };
+  // getSuggestions = async (req: Request, res: Response, next: NextFunction) => {
+  //   try {
+  //     const { profiles, metaData } = await this.userService.getSuggestions(
+  //       req.user!.id,
+  //       req.query as unknown as GetSuggestionsDto,
+  //     );
+  //     return res.status(200).json({ success: true, data: profiles, metaData });
+  //   } catch (error) {
+  //     return next(error);
+  //   }
+  // };
 
   toggleProfileVisibility = async (
     req: Request,
@@ -56,17 +56,17 @@ export class UserController {
       next(error);
     }
   };
-  getUserProfile = async (req: Request, res: Response, next: NextFunction) => {
-    try {
-      const profile = await this.userService.getProfileByUsername(
-        req.params.username as string,
-        req?.user?.id as string,
-      );
-      res.status(200).json({ success: true, data: profile });
-    } catch (error) {
-      next(error);
-    }
-  };
+  // getUserProfile = async (req: Request, res: Response, next: NextFunction) => {
+  //   try {
+  //     const profile = await this.userService.getProfileByUsername(
+  //       req.params.username as string,
+  //       req?.user?.id as string,
+  //     );
+  //     res.status(200).json({ success: true, data: profile });
+  //   } catch (error) {
+  //     next(error);
+  //   }
+  // };
 
   getMe = async (req: Request, res: Response, next: NextFunction) => {
     try {
