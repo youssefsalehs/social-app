@@ -44,8 +44,6 @@ const schema = new Schema<IUser>(
     phoneNumber: String,
     bio: { type: String, trim: true, maxlength: 160, default: "" },
     isPrivate: { type: Boolean, default: false },
-    followersCount: { type: Number, default: 0, min: 0 },
-    followingCount: { type: Number, default: 0, min: 0 },
   },
   {
     timestamps: true,

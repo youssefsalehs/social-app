@@ -6,9 +6,70 @@ import { multerUploadSingle } from "../../lib/media/multer";
 import { UserController } from "./controller/user.controller";
 import { validate } from "../../lib/validation/validate";
 import { UpdateUserDto } from "./validation/user.validation";
+import { RequestController } from "./controller/request.controller";
+import { BlockListController } from "./controller/block.controller";
+import { FriendListController } from "./controller/friend.controller";
 const userController = container.resolve<UserController>(TOKENS.UserController);
+const requestController = container.resolve<RequestController>(
+  TOKENS.RequestController,
+);
+const blockListController = container.resolve<BlockListController>(
+  TOKENS.BlockListController,
+);
+const friendListController = container.resolve<FriendListController>(
+  TOKENS.FriendListController,
+);
 const userRouter = Router();
 
+// friend requests
+userRouter.get(
+  "/pending-requests",
+  guard,
+  requestController.getPendingRequests,
+);
+
+userRouter.post(
+  "/create-friend-request/:friendId",
+  guard,
+  requestController.createRequest,
+);
+userRouter.post(
+  "/accept-friend-request/:requestId",
+  guard,
+  requestController.acceptRequest,
+);
+userRouter.delete(
+  "/decline-friend-request/:requestId",
+  guard,
+  requestController.declineRequest,
+);
+
+//friendship
+userRouter.get(
+  "/friend-list{/:userId}",
+  guard,
+  friendListController.getFriendList,
+);
+userRouter.delete(
+  "/unfriend/:friendId",
+  guard,
+  friendListController.unfriendUser,
+);
+
+// block
+userRouter.get("/block-list", guard, blockListController.getBlockList);
+userRouter.post(
+  "/block-user/:blockedUserId",
+  guard,
+  blockListController.blockUser,
+);
+userRouter.delete(
+  "/unblock-user/:blockedUserId",
+  guard,
+  blockListController.unblockUser,
+);
+
+//profile info
 userRouter.get("/me", guard, userController.getMe);
 userRouter.put(
   "/update-profile",
@@ -16,9 +77,6 @@ userRouter.put(
   validate(UpdateUserDto),
   userController.updateProfile,
 );
-//get all profiles and contains searching , pagination
-userRouter.get("/", guard, userController.getProfiles);
-
 userRouter
   .route("/profile-picture")
   .post(guard, multerUploadSingle("pp"), userController.uploadProfilePicture)
@@ -35,6 +93,9 @@ userRouter.patch(
   userController.toggleProfileVisibility,
 );
 userRouter.delete("/deactivate", guard, userController.deactivate);
+
+//get all profiles and contains searching , pagination
+userRouter.get("/", guard, userController.getProfiles);
 userRouter.get("/suggestions", guard, userController.getSuggestions);
 userRouter.get("/:username", guard, userController.getUserProfile);
 

@@ -58,10 +58,6 @@ export class FollowService {
       status,
     });
 
-    if (status === FollowStatus.ACCEPTED) {
-      await this.adjustFollowCounts(followerId, followingId, 1);
-    }
-
     return { status };
   };
   unfollow = async (unfollowDto: UnFollowDto) => {
@@ -82,10 +78,6 @@ export class FollowService {
       following: followingId,
     });
 
-    if (followRecord.status === FollowStatus.ACCEPTED) {
-      await this.adjustFollowCounts(followerId, followingId, -1);
-    }
-
     return { success: true };
   };
   respondToRequest = async (respondFollow: RespondFollow) => {
@@ -105,7 +97,6 @@ export class FollowService {
     if (respondFollow.action === "accept") {
       followRequest.status = FollowStatus.ACCEPTED;
       await followRequest.save();
-      await this.adjustFollowCounts(followerId, followingId, 1);
 
       return followRequest;
     }
@@ -205,17 +196,6 @@ export class FollowService {
     }
 
     return user;
-  }
-
-  private async adjustFollowCounts(
-    followerId: Types.ObjectId,
-    followingId: Types.ObjectId,
-    by: number,
-  ): Promise<void> {
-    await Promise.all([
-      this.userRepository.incrementCounter(followerId, "followingCount", by),
-      this.userRepository.incrementCounter(followingId, "followersCount", by),
-    ]);
   }
 
   private async assertCanViewPrivateList(

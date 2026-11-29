@@ -1,0 +1,100 @@
+import { Types } from "mongoose";
+import { inject, injectable } from "tsyringe";
+import { TOKENS } from "../../../lib/di/tokens";
+import { ICacheProvider } from "../../../pkg/cache/cache.interface";
+import { PaginatedFriends, PaginateDto } from "../dto/friend.dto";
+import * as userErrors from "../errors";
+import { IFriendList } from "../interface/friend-list.interface";
+import { BlockListRepository } from "../repository/block-list.repo";
+import { FriendListRepository } from "../repository/friend-list.repo";
+import { RequestRepository } from "../repository/request.repo";
+import { UserRepository } from "./../repository/user.repo";
+import { AppError } from "../../../pkg/error/error";
+@injectable()
+export class FriendListService {
+  private readonly friendsKey = "friends";
+  constructor(
+    @inject(TOKENS.UserRepository)
+    private readonly userRepository: UserRepository,
+    @inject(TOKENS.CacheProvider)
+    private readonly cacheProvider: ICacheProvider,
+    @inject(TOKENS.RequestRepository)
+    private requestRepository: RequestRepository,
+    @inject(TOKENS.FriendListRepository)
+    private friendListRepository: FriendListRepository,
+    @inject(TOKENS.BlockListRepository)
+    private blockListRepository: BlockListRepository,
+  ) {}
+  private async paginate(
+    filter: Record<string, unknown>,
+    { page = 1, limit = 10 }: PaginateDto,
+  ): Promise<PaginatedFriends<IFriendList>> {
+    const parsedPage = Math.max(1, Number(page) || 1);
+    const parsedLimit = Math.min(50, Number(limit) || 10);
+    const { friends, total } = await this.friendListRepository.findPaginated(
+      filter,
+      page,
+      limit,
+    );
+    return {
+      friends,
+      total,
+      page: parsedPage,
+      limit: parsedLimit,
+      totalPages: Math.ceil(total / limit),
+    };
+  }
+  private async findActiveUserOrThrow(userId: Types.ObjectId | string) {
+    const user = await this.userRepository.getOne({
+      _id: userId,
+      isDeleted: false,
+    });
+
+    if (!user) {
+      throw userErrors.userNotFound;
+    }
+
+    return user;
+  }
+
+  getFriendsList = async (userId: string, query: PaginateDto) => {
+    const { friends, total, page, limit, totalPages } = await this.paginate(
+      {
+        $or: [{ userId: userId }, { friendId: userId }],
+      },
+      query,
+    );
+    const metaData = {
+      total,
+      page,
+      limit,
+      totalPages,
+    };
+    return { friends, metaData };
+  };
+  unfriendUser = async (userId: string, friendId: string) => {
+    if (userId == friendId) {
+      throw new AppError("You aren't autthorized to do this action", 403);
+    }
+    await this.findActiveUserOrThrow(friendId);
+    const isExisting = await this.friendListRepository.getOne({
+      $or: [
+        {
+          userId,
+          friendId,
+        },
+        { userId: friendId, friendId: userId },
+      ],
+    });
+    if (!isExisting) {
+      throw new AppError("you both aren't friends", 404);
+    }
+    await this.friendListRepository.delete({
+      _id: isExisting._id,
+    });
+    const key1 = `${this.friendsKey}:${userId}`;
+    const key2 = `${this.friendsKey}:${friendId}`;
+    await this.cacheProvider.sRem(key1, friendId);
+    await this.cacheProvider.sRem(key2, userId);
+  };
+}

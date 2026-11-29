@@ -15,28 +15,6 @@ export class UserRepository extends AbstractRepository<IUser> {
     return User.findOne({ email });
   }
 
-  async incrementCounter(
-    userId: Types.ObjectId,
-    field: UserCounter,
-    by: number,
-  ): Promise<UserDocument | null> {
-    return this.update(
-      { _id: userId },
-      { $inc: { [field]: by } },
-      { returnDocument: "after" },
-    );
-  }
-
-  bulkIncrementFollowingCount = async (
-    userIds: Types.ObjectId[],
-    amount: number = 1,
-  ) => {
-    return await User.updateMany(
-      { _id: { $in: userIds } },
-      { $inc: { followingCount: amount } },
-    );
-  };
-
   async findByUsername(username: string): Promise<UserDocument | null> {
     return User.findOne({
       username: username.toLowerCase(),
@@ -84,5 +62,3 @@ export class UserRepository extends AbstractRepository<IUser> {
     return [data, total];
   }
 }
-
-export default new UserRepository();

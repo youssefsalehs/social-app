@@ -78,25 +78,6 @@ export class UserService {
       { isPrivate: newIsPrivate },
     );
 
-    if (existingUser.isPrivate === true && newIsPrivate === false) {
-      const acceptedFollowerIds =
-        await this.followRepository.acceptAllPendingRequests(userId);
-
-      if (acceptedFollowerIds.length > 0) {
-        await Promise.all([
-          this.userRepository.incrementCounter(
-            existingUser._id,
-            "followersCount",
-            acceptedFollowerIds.length,
-          ),
-          this.userRepository.bulkIncrementFollowingCount(
-            acceptedFollowerIds,
-            1,
-          ),
-        ]);
-      }
-    }
-
     return newIsPrivate;
   };
 
