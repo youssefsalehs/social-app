@@ -1,8 +1,8 @@
-import { GetProfilesDto, GetSuggestionsDto } from "./../dto/user.dto";
 import { NextFunction, Request, Response } from "express";
 import { inject, injectable } from "tsyringe";
 import { TOKENS } from "../../../lib/di/tokens";
 import { UserService } from "../service/user.service";
+import { GetProfilesDto, PaginateDto } from "./../dto/user.dto";
 
 @injectable()
 export class UserController {
@@ -10,30 +10,30 @@ export class UserController {
     @inject(TOKENS.UserService) private readonly userService: UserService,
   ) {}
 
-  getProfiles = async (req: Request, res: Response, next: NextFunction) => {
-    try {
-      const filters = req.query;
-      const { profiles, metaData } = await this.userService.getProfiles(
-        filters as unknown as GetProfilesDto,
-        req.user?.id,
-      );
-      return res.status(200).json({
-        success: true,
-        data: profiles,
-        metaData,
-      });
-    } catch (error) {
-      return next(error);
-    }
-  };
+  // getProfiles = async (req: Request, res: Response, next: NextFunction) => {
+  //   try {
+  //     const filters = req.query;
+  //     const { users, metaData } = await this.userService.getProfiles(
+  //       filters as unknown as GetProfilesDto,
+  //       req.user?.id,
+  //     );
+  //     return res.status(200).json({
+  //       success: true,
+  //       data: users,
+  //       metaData,
+  //     });
+  //   } catch (error) {
+  //     return next(error);
+  //   }
+  // };
 
   // getSuggestions = async (req: Request, res: Response, next: NextFunction) => {
   //   try {
-  //     const { profiles, metaData } = await this.userService.getSuggestions(
+  //     const { users, metaData } = await this.userService.getSuggestions(
   //       req.user!.id,
-  //       req.query as unknown as GetSuggestionsDto,
+  //       req.query as unknown as PaginateDto,
   //     );
-  //     return res.status(200).json({ success: true, data: profiles, metaData });
+  //     return res.status(200).json({ success: true, data: users, metaData });
   //   } catch (error) {
   //     return next(error);
   //   }
@@ -56,17 +56,17 @@ export class UserController {
       next(error);
     }
   };
-  // getUserProfile = async (req: Request, res: Response, next: NextFunction) => {
-  //   try {
-  //     const profile = await this.userService.getProfileByUsername(
-  //       req.params.username as string,
-  //       req?.user?.id as string,
-  //     );
-  //     res.status(200).json({ success: true, data: profile });
-  //   } catch (error) {
-  //     next(error);
-  //   }
-  // };
+  getUserProfile = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const profile = await this.userService.getProfileByUsername(
+        req.params.username as string,
+        req?.user?.id as string,
+      );
+      res.status(200).json({ success: true, data: profile });
+    } catch (error) {
+      next(error);
+    }
+  };
 
   getMe = async (req: Request, res: Response, next: NextFunction) => {
     try {

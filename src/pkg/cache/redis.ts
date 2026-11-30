@@ -38,4 +38,7 @@ export default class RedisCacheProvider implements ICacheProvider {
   async sAdd(key: string, value: string): Promise<number> {
     return this.client.sadd(key, value);
   }
+  async exists(key: string): Promise<number> {
+    return this.client.exists(key);
+  }
 }

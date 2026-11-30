@@ -2,14 +2,13 @@ import { Types } from "mongoose";
 import { inject, injectable } from "tsyringe";
 import { TOKENS } from "../../../lib/di/tokens";
 import { ICacheProvider } from "../../../pkg/cache/cache.interface";
+import { AppError } from "../../../pkg/error/error";
 import { PaginatedFriends, PaginateDto } from "../dto/friend.dto";
 import * as userErrors from "../errors";
 import { IFriendList } from "../interface/friend-list.interface";
-import { BlockListRepository } from "../repository/block-list.repo";
 import { FriendListRepository } from "../repository/friend-list.repo";
 import { RequestRepository } from "../repository/request.repo";
 import { UserRepository } from "./../repository/user.repo";
-import { AppError } from "../../../pkg/error/error";
 @injectable()
 export class FriendListService {
   private readonly friendsKey = "friends";
@@ -22,8 +21,6 @@ export class FriendListService {
     private requestRepository: RequestRepository,
     @inject(TOKENS.FriendListRepository)
     private friendListRepository: FriendListRepository,
-    @inject(TOKENS.BlockListRepository)
-    private blockListRepository: BlockListRepository,
   ) {}
   private async paginate(
     filter: Record<string, unknown>,

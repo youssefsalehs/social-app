@@ -14,6 +14,7 @@ export interface FindManyOptions {
   limit?: number;
   sort?: Record<string, SortOrder>;
   populate?: PopulateOptions | PopulateOptions[];
+  select?: string | string[] | Record<string, 0 | 1>;
 }
 export abstract class AbstractRepository<T> {
   constructor(private readonly model: Model<T>) {}
@@ -44,7 +45,9 @@ export abstract class AbstractRepository<T> {
 
   async getMany(filter: QueryFilter<T>, options: FindManyOptions = {}) {
     const query = this.model.find(filter);
-
+    if (options.select) {
+      query.select(options.select);
+    }
     if (options.sort) {
       query.sort(options.sort);
     }

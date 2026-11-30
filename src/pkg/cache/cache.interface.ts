@@ -7,4 +7,5 @@ export interface ICacheProvider {
   sRem(key: string, value: string): Promise<number>;
   sMembers(key: string): Promise<string[]>;
   sIsMember(key: string, value: string): Promise<number>;
+  exists(key: string): Promise<number>;
 }

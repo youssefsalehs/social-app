@@ -61,4 +61,21 @@ export class UserRepository extends AbstractRepository<IUser> {
     ]);
     return [data, total];
   }
+  async findPaginated(
+    filter: QueryFilter<IUser>,
+    page: number,
+    limit: number,
+    newestFirst: boolean = true,
+  ) {
+    const [users, total] = await Promise.all([
+      this.getMany(filter, {
+        skip: (page - 1) * limit,
+        limit,
+        sort: { createdAt: newestFirst ? -1 : 1 },
+        select: "_id username profilePicture",
+      }),
+      User.countDocuments(filter),
+    ]);
+    return { users, total };
+  }
 }

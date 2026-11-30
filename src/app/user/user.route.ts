@@ -95,8 +95,8 @@ userRouter.patch(
 userRouter.delete("/deactivate", guard, userController.deactivate);
 
 //get all profiles and contains searching , pagination
-userRouter.get("/", guard, userController.getProfiles);
+// userRouter.get("/", guard, userController.getProfiles);
 // userRouter.get("/suggestions", guard, userController.getSuggestions);
-// userRouter.get("/:username", guard, userController.getUserProfile);
+userRouter.get("/:username", guard, userController.getUserProfile);
 
 export { userRouter };

@@ -108,7 +108,7 @@ export class BlockListService {
   };
   unblockUser = async (userId: string, blockedUserId: string) => {
     if (userId == blockedUserId) {
-      throw new AppError("You aren't autthorized to do this action", 403);
+      throw new AppError("You aren't authorized to do this action", 403);
     }
     await this.findActiveUserOrThrow(blockedUserId);
 
