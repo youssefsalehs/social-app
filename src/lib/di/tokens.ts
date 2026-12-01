@@ -6,6 +6,7 @@ export const TOKENS = {
   RequestService: Symbol("RequestService"),
   BlockListService: Symbol("BlockListService"),
   FriendListService: Symbol("FriendListService"),
+  NotificationService: Symbol("NotificationService"),
 
   AuthController: Symbol("AuthController"),
   UserController: Symbol("UserController"),
@@ -14,6 +15,7 @@ export const TOKENS = {
   RequestController: Symbol("RequestController"),
   BlockListController: Symbol("BlockListController"),
   FriendListController: Symbol("FriendListController"),
+  NotificationController: Symbol("NotificationController"),
 
   AuthRepository: Symbol("AuthRepository"),
   UserRepository: Symbol("UserRepository"),
@@ -22,6 +24,7 @@ export const TOKENS = {
   RequestRepository: Symbol("RequestRepository"),
   FriendListRepository: Symbol("FriendListRepository"),
   BlockListRepository: Symbol("BlockListRepository"),
+  NotificationRepository: Symbol("NotificationRepository"),
 
   S3CloudProvider: Symbol("S3CloudProvider"),
   CacheProvider: Symbol("CacheProvider"),

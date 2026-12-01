@@ -15,6 +15,5 @@ export interface IUser {
   phoneNumber?: string;
   bio: string;
   isPrivate: boolean;
-  followersCount: number;
-  followingCount: number;
+  FCMTokens?: string[];
 }

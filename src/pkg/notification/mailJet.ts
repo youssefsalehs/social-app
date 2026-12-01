@@ -1,12 +1,12 @@
 import Mailjet from "node-mailjet";
-import { MailProvider } from "./mail.interface";
+import { INotificationProvider } from "./notification.interface";
 interface IMailJetConfig {
   apiKey: string;
   apiSecret: string;
   fromEmail: string;
   fromName: string;
 }
-export class MailJetProvider implements MailProvider {
+export class MailJetProvider implements INotificationProvider {
   private client: Mailjet;
   private readonly fromEmail: string;
   private readonly fromName: string;
@@ -19,7 +19,7 @@ export class MailJetProvider implements MailProvider {
     this.fromEmail = config.fromEmail;
     this.fromName = config.fromName;
   }
-  send = async (email: string, subject: string, html: string) => {
+  send = async (to: string, title: string, body: string) => {
     await this.client.post("send", { version: "v3.1" }).request({
       Messages: [
         {
@@ -29,11 +29,11 @@ export class MailJetProvider implements MailProvider {
           },
           To: [
             {
-              Email: email,
+              Email: to,
             },
           ],
-          Subject: subject,
-          HTMLPart: html,
+          Subject: title,
+          HTMLPart: body,
         },
       ],
     });

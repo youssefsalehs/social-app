@@ -44,6 +44,7 @@ const schema = new Schema<IUser>(
     phoneNumber: String,
     bio: { type: String, trim: true, maxlength: 160, default: "" },
     isPrivate: { type: Boolean, default: false },
+    FCMTokens: [String],
   },
   {
     timestamps: true,

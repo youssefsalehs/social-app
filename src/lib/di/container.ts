@@ -21,7 +21,11 @@ import { RequestService } from "../../app/user/service/request.service";
 import { UserService } from "../../app/user/service/user.service";
 import { cacheProvider } from "../cache/init";
 import { s3CloudProvider } from "../cloud/init";
-import { mailjetProvider, nodemailerProvider } from "../email/init";
+import {
+  firebaseProvider,
+  mailjetProvider,
+  nodemailerProvider,
+} from "../notification/init";
 import { TOKENS } from "./tokens";
 
 //services
@@ -107,4 +111,5 @@ container.registerInstance(TOKENS.CacheProvider, cacheProvider);
 container.registerInstance(TOKENS.S3CloudProvider, s3CloudProvider);
 container.registerInstance(TOKENS.NodemailerProvider, nodemailerProvider);
 container.registerInstance(TOKENS.MailjetProvider, mailjetProvider);
+container.registerInstance(TOKENS.FirebaseProvider, firebaseProvider);
 export default container;

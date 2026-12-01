@@ -1,10 +1,10 @@
 import { inject, injectable } from "tsyringe";
 import { TOKENS } from "../../../lib/di/tokens";
-import { getOtpEmailTemplate } from "../../../lib/email/emailTemplates";
+import { getOtpEmailTemplate } from "../../../lib/notification/emailTemplates";
 import { generateOtp } from "../../../lib/utils/generateOtp";
 import { verifyGoogleToken } from "../../../lib/utils/google-auth";
 import { ICacheProvider } from "../../../pkg/cache/cache.interface";
-import { MailProvider } from "../../../pkg/email/mail.interface";
+import { INotificationProvider } from "../../../pkg/notification/notification.interface";
 import { AppError } from "../../../pkg/error/error";
 import { toSeconds } from "../../../pkg/utils/time";
 import * as userErrors from "../../user/errors";
@@ -24,6 +24,7 @@ import * as authErrors from "../errors";
 import { hashPassword, matchPassword } from "../utils/hash";
 import { generateAccessToken, generateRefreshToken } from "../utils/token";
 import verifyRefreshToken from "../utils/verifyRefreshToken";
+import { FirebaseProvider } from "../../../pkg/notification/firbase";
 @injectable()
 export class AuthService {
   private readonly enable2FAKey: string = `enable2FactorAuth`;
@@ -34,9 +35,11 @@ export class AuthService {
     @inject(TOKENS.UserRepository)
     private readonly userRepository: UserRepository,
     @inject(TOKENS.NodemailerProvider)
-    private readonly mailProvider: MailProvider,
+    private readonly mailProvider: INotificationProvider,
     @inject(TOKENS.CacheProvider)
     private readonly cacheProvider: ICacheProvider,
+    @inject(TOKENS.FirebaseProvider)
+    private readonly firebaseProvider: FirebaseProvider,
   ) {}
 
   register = async (registerDto: RegisterDto) => {
@@ -150,7 +153,15 @@ export class AuthService {
       refreshToken,
       toSeconds(7, "days"),
     );
-
+    await this.userRepository.update(
+      { _id: user._id },
+      { $addToSet: { FCMTokens: loginDto.fcmToken } },
+    );
+    this.firebaseProvider.send(
+      loginDto.fcmToken as string,
+      "Glimpse",
+      "Welcome back to Glimpse",
+    );
     return { user, tokens: { accessToken, refreshToken } };
   };
   sendOtp = async (sendOtpDto: SendOtpDto) => {
@@ -169,7 +180,7 @@ export class AuthService {
 
     const htmlContent = getOtpEmailTemplate(code, "resend");
 
-    await this.mailProvider.send(user.email, "New OTP - NGL", htmlContent);
+    await this.mailProvider.send(user.email, "New OTP - Glimpse", htmlContent);
   };
 
   verifyLoginCode = async (verifyLoginDto: VerifyLoginDto) => {

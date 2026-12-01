@@ -2,3 +2,5 @@ node_modules
 .env
 dist
 docs
+/src/lib/config/*.json
+Application_FCM_FE
