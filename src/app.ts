@@ -10,10 +10,6 @@ export default function createApp() {
   app.use(cookieParser());
   app.use(cors({ origin: "*", credentials: true }));
   app.use(express.json());
-  app.post("/", (req, res) => {
-    console.log(req.body);
-    res.send("hello");
-  });
   app.use("/api/v1", router);
   app.use(globalErrorHandler);
   return app;
