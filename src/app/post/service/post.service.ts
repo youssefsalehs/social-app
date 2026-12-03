@@ -11,14 +11,26 @@ import {
 import * as postErrors from "../errors";
 import { IPost } from "../interface/post.interface";
 import { PostDocument, PostRepository } from "../repository/post.repository";
+import { UserRepository } from "../../user/repository/user.repo";
+import * as userErrors from "../../user/errors";
+import { ICacheProvider } from "../../../pkg/cache/cache.interface";
+import { BlockListRepository } from "../../user/repository/block-list.repo";
+type FeedVisibilityStatus = "OK" | "PRIVATE_NOT_FRIEND" | "BLOCKED";
 
 @injectable()
 export class PostService {
+  private readonly friendsKey = "friends";
   constructor(
     @inject(TOKENS.PostRepository)
     private readonly postRepository: PostRepository,
+    @inject(TOKENS.CacheProvider)
+    private readonly cacheProvider: ICacheProvider,
+    @inject(TOKENS.UserRepository)
+    private readonly userRepository: UserRepository,
     @inject(TOKENS.S3CloudProvider)
     private readonly cloudProvider: ICloudProvider,
+    @inject(TOKENS.BlockListRepository)
+    private blockListRepository: BlockListRepository,
   ) {}
   private getOwenedPost = async (postId: string, userId: string) => {
     const post = await this.postRepository.getOne({
@@ -36,7 +48,18 @@ export class PostService {
       throw postErrors.postNotAuthorized;
     }
   };
+  private async findActiveUserOrThrow(userId: Types.ObjectId | string) {
+    const user = await this.userRepository.getOne({
+      _id: userId,
+      isDeleted: false,
+    });
 
+    if (!user) {
+      throw userErrors.userNotFound;
+    }
+
+    return user;
+  }
   private paginate = async (
     filter: Record<string, unknown>,
     { page = 1, limit = 10 }: PaginateDto,
@@ -79,7 +102,7 @@ export class PostService {
     return post;
   };
 
-  getPost = async (postId: string) => {
+  getPost = async (viewerId: string, postId: string) => {
     const post = await this.postRepository.getOne(
       {
         _id: new Types.ObjectId(postId),
@@ -88,35 +111,48 @@ export class PostService {
       {},
       {
         path: "userId",
-        select: "username profilePicture",
+        select: "_id username profilePicture",
       },
     );
+
     if (!post) {
       throw postErrors.postNotFound;
+    }
+    if (post.userId._id.toString() !== viewerId) {
+      const friendsKey = `${this.friendsKey}:${viewerId}`;
+      const [isFriends, isBlocked, author] = await Promise.all([
+        this.cacheProvider.sIsMember(friendsKey, post.userId._id.toString()),
+        this.blockListRepository.getOne({
+          $or: [
+            { userId: viewerId, blockedUserId: post.userId._id.toString() },
+            { userId: post.userId._id.toString(), blockedUserId: viewerId },
+          ],
+        }),
+        this.userRepository.getOne({
+          _id: post.userId._id.toString(),
+          isDeleted: false,
+        }),
+      ]);
+
+      if (isBlocked) {
+        throw postErrors.postNotFound;
+      }
+
+      if (author?.isPrivate && !isFriends) {
+        throw postErrors.postNotFound;
+      }
     }
     return post;
   };
 
   //feed -> latestposts from all people you follow or not
-  getPosts = async (query: PaginateDto) => {
-    const { posts, total, page, limit, totalPages } = await this.paginate(
-      { isDeleted: false },
-      query,
-    );
-
-    const metaData = {
-      total,
-      page,
-      limit,
-      totalPages,
-    };
-    return { posts, metaData };
-  };
-
-  getActivePosts = async (userId: string, query: PaginateDto) => {
+  getPosts = async (viewerId: string, query: PaginateDto) => {
+    const friendsKey = `${this.friendsKey}:${viewerId}`;
+    const friendIds = await this.cacheProvider.sMembers(friendsKey);
+    friendIds.push(viewerId);
     const { posts, total, page, limit, totalPages } = await this.paginate(
       {
-        userId,
+        userId: { $in: friendIds.map((id) => new Types.ObjectId(id)) },
         isDeleted: false,
       },
       query,
@@ -128,8 +164,76 @@ export class PostService {
       limit,
       totalPages,
     };
-
     return { posts, metaData };
+  };
+
+  getActivePosts = async (
+    viewerId: string,
+    userId: string,
+    query: PaginateDto,
+  ) => {
+    const user = await this.findActiveUserOrThrow(userId);
+
+    if (userId !== viewerId) {
+      const friendsKey = `${this.friendsKey}:${viewerId}`;
+
+      const [isFriendFlag, blockRecord] = await Promise.all([
+        this.cacheProvider.sIsMember(friendsKey, userId),
+        this.blockListRepository.getOne({
+          $or: [
+            { userId: viewerId, blockedUserId: userId },
+            { userId: userId, blockedUserId: viewerId },
+          ],
+        }),
+      ]);
+
+      if (blockRecord) {
+        return {
+          posts: [],
+          visibility: "BLOCKED" as FeedVisibilityStatus,
+          metaData: {
+            total: 0,
+            page: 1,
+            limit: query.limit ?? 10,
+            totalPages: 0,
+          },
+        };
+      }
+
+      const isFriend = Boolean(isFriendFlag);
+
+      if (user.isPrivate && !isFriend) {
+        return {
+          posts: [],
+          visibility: "PRIVATE_NOT_FRIEND" as FeedVisibilityStatus,
+          metaData: {
+            total: 0,
+            page: 1,
+            limit: query.limit ?? 10,
+            totalPages: 0,
+          },
+        };
+      }
+    }
+
+    const { posts, total, page, limit, totalPages } = await this.paginate(
+      {
+        userId,
+        isDeleted: false,
+      },
+      query,
+    );
+
+    return {
+      posts,
+      visibility: "OK" as FeedVisibilityStatus,
+      metaData: {
+        total,
+        page,
+        limit,
+        totalPages,
+      },
+    };
   };
 
   getMyHiddenPosts = async (userId: string, query: PaginateDto) => {

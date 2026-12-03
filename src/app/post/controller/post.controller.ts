@@ -31,7 +31,10 @@ export class PostController {
 
   getPost = async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const post = await this.postService.getPost(req.params.id as string);
+      const post = await this.postService.getPost(
+        req.user?.id as string,
+        req.params.id as string,
+      );
       return res.status(200).json({ success: true, data: post });
     } catch (err) {
       return next(err);
@@ -41,6 +44,7 @@ export class PostController {
   getPosts = async (req: Request, res: Response, next: NextFunction) => {
     try {
       const { posts, metaData } = await this.postService.getPosts(
+        req.user?.id as string,
         req.query as unknown as PaginateDto,
       );
       return res.status(200).json({ success: true, data: posts, metaData });
@@ -52,6 +56,7 @@ export class PostController {
   getMyPosts = async (req: Request, res: Response, next: NextFunction) => {
     try {
       const { posts, metaData } = await this.postService.getActivePosts(
+        req.user?.id as string,
         req?.user?.id as string,
         req.query as unknown as PaginateDto,
       );
@@ -83,11 +88,15 @@ export class PostController {
     next: NextFunction,
   ) => {
     try {
-      const { posts, metaData } = await this.postService.getActivePosts(
-        req?.params?.userId as string,
-        req.query as unknown as PaginateDto,
-      );
-      return res.status(200).json({ success: true, data: posts, metaData });
+      const { posts, metaData, visibility } =
+        await this.postService.getActivePosts(
+          req.user?.id as string,
+          req?.params?.userId as string,
+          req.query as unknown as PaginateDto,
+        );
+      return res
+        .status(200)
+        .json({ success: true, data: posts, visibility, metaData });
     } catch (err) {
       return next(err);
     }

@@ -4,7 +4,10 @@ import { AbstractRepository } from "../../../lib/db/abstract.repository";
 import { IPost } from "../interface/post.interface";
 import Post from "../model/post.model";
 export type PostDocument = HydratedDocument<IPost>;
-const authorPopulate = { path: "userId", select: "username profilePicture" };
+const authorPopulate = {
+  path: "userId",
+  select: "username profilePicture _id",
+};
 export type PostCounter = "reactionsCount" | "commentsCount";
 @injectable()
 export class PostRepository extends AbstractRepository<IPost> {

@@ -25,7 +25,7 @@ postRouter
 //get my archived posts
 postRouter.get("/my-hidden-posts", guard, postController.getMyHiddenPosts);
 
-//get public posts
+//get public posts of friends on feed
 postRouter.get("/feed", guard, postController.getPosts);
 
 //get active posts for user
