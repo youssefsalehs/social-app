@@ -10,34 +10,34 @@ export class UserController {
     @inject(TOKENS.UserService) private readonly userService: UserService,
   ) {}
 
-  // getProfiles = async (req: Request, res: Response, next: NextFunction) => {
-  //   try {
-  //     const filters = req.query;
-  //     const { users, metaData } = await this.userService.getProfiles(
-  //       filters as unknown as GetProfilesDto,
-  //       req.user?.id,
-  //     );
-  //     return res.status(200).json({
-  //       success: true,
-  //       data: users,
-  //       metaData,
-  //     });
-  //   } catch (error) {
-  //     return next(error);
-  //   }
-  // };
+  getProfiles = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const filters = req.query;
+      const { users, metaData } = await this.userService.getProfiles(
+        filters as unknown as GetProfilesDto,
+        req.user?.id,
+      );
+      return res.status(200).json({
+        success: true,
+        data: users,
+        metaData,
+      });
+    } catch (error) {
+      return next(error);
+    }
+  };
 
-  // getSuggestions = async (req: Request, res: Response, next: NextFunction) => {
-  //   try {
-  //     const { users, metaData } = await this.userService.getSuggestions(
-  //       req.user!.id,
-  //       req.query as unknown as PaginateDto,
-  //     );
-  //     return res.status(200).json({ success: true, data: users, metaData });
-  //   } catch (error) {
-  //     return next(error);
-  //   }
-  // };
+  getSuggestions = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const { users, metaData } = await this.userService.getSuggestions(
+        req.user!.id,
+        req.query as unknown as PaginateDto,
+      );
+      return res.status(200).json({ success: true, data: users, metaData });
+    } catch (error) {
+      return next(error);
+    }
+  };
 
   toggleProfileVisibility = async (
     req: Request,

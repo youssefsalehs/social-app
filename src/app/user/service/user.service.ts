@@ -13,7 +13,7 @@ import { RequestRepository } from "../repository/request.repo";
 import { BlockListRepository } from "../repository/block-list.repo";
 import { QueryFilter } from "mongoose";
 
-type FriendStatus = "friends" | "pending request" | "none";
+type FriendStatus = "friends" | "sent_request" | "received_request" | "none";
 
 @injectable()
 export class UserService {
@@ -31,70 +31,73 @@ export class UserService {
     @inject(TOKENS.BlockListRepository)
     private blockListRepository: BlockListRepository,
   ) {}
-  // private async paginate(
-  //   filter: Record<string, unknown>,
-  //   { page = 1, limit = 10 }: PaginateDto,
-  // ): Promise<PaginatedUsers<IUser>> {
-  //   const parsedPage = Math.max(1, Number(page) || 1);
-  //   const parsedLimit = Math.min(50, Number(limit) || 10);
-  //   const { users, total } = await this.userRepository.findPaginated(
-  //     filter,
-  //     page,
-  //     limit,
-  //   );
-  //   return {
-  //     users,
-  //     total,
-  //     page: parsedPage,
-  //     limit: parsedLimit,
-  //     totalPages: Math.ceil(total / limit),
-  //   };
-  // }
-  // getProfiles = async (filters: GetProfilesDto, viewerId: string) => {
-  //   const filter: QueryFilter<IUser> = {};
-  //   const query = filters?.q ?? "";
-  //   ((filter._id = { $ne: viewerId }),
-  //     (filter.$or = [
-  //       { bio: { $regex: query, $options: "i" } },
-  //       { username: { $regex: query, $options: "i" } },
-  //       { email: { $regex: query, $options: "i" } },
-  //     ]));
-  //   filter.isDeleted = false;
+  private async paginate(
+    filter: Record<string, unknown>,
+    { page = 1, limit = 10 }: PaginateDto,
+    newestFirst: boolean = false,
+    excludedIds: Types.ObjectId[],
+  ): Promise<PaginatedUsers<IUser>> {
+    const parsedPage = Math.max(1, Number(page) || 1);
+    const parsedLimit = Math.min(50, Number(limit) || 10);
+    const { users, total } = await this.userRepository.findPaginated(
+      filter,
+      page,
+      limit,
+      newestFirst,
+      excludedIds,
+    );
+    return {
+      users,
+      total,
+      page: parsedPage,
+      limit: parsedLimit,
+      totalPages: Math.ceil(total / limit),
+    };
+  }
+  getProfiles = async (filters: GetProfilesDto, viewerId: string) => {
+    const filter: QueryFilter<IUser> = {};
+    const query = filters?.q ?? "";
+    filter._id = { $ne: viewerId };
+    filter.$or = [
+      { bio: { $regex: query, $options: "i" } },
+      { username: { $regex: query, $options: "i" } },
+      { email: { $regex: query, $options: "i" } },
+    ];
+    const excludedIds =
+      await this.userRepository.excludedUserIdsSearch(viewerId);
+    const { users, total, page, limit, totalPages } = await this.paginate(
+      filter,
+      { page: filters?.page, limit: filters?.limit },
+      false,
+      excludedIds,
+    );
+    const metaData = {
+      total,
+      page,
+      limit,
+      totalPages,
+    };
+    return { users, metaData };
+  };
 
-  //   const { users, total, page, limit, totalPages } = await this.paginate(
-  //     filter,
-  //     { page: filters?.page, limit: filters?.limit },
-  //   );
-  //   const metaData = {
-  //     total,
-  //     page,
-  //     limit,
-  //     totalPages,
-  //   };
-  //   return { users, metaData };
-  // };
+  getSuggestions = async (viewerId: string, query: PaginateDto) => {
+    const excludedIds =
+      await this.userRepository.exludedUserIdsSuggest(viewerId);
 
-  // getSuggestions = async (viewerId: string, query: PaginateDto) => {
-  //   const followedIds = await this.getFollowedIds(viewerId);
-
-  //   const filter: QueryFilter<IUser> = {
-  //     _id: { $ne: new Types.ObjectId(viewerId), $nin: [...followedIds] },
-  //     isDeleted: false,
-  //   };
-  //   const { users, total, page, limit, totalPages } = await this.paginate(
-  //     {
-  //       $or: [{ userId: userId }, { friendId: userId }],
-  //     },
-  //     query,
-  //   );
-  //   const metaData = {
-  //     total,
-  //     page,
-  //     limit,
-  //     totalPages,
-  //   };
-  //   return { users, metaData };
-  // };
+    const { users, total, page, limit, totalPages } = await this.paginate(
+      {},
+      query,
+      false,
+      excludedIds,
+    );
+    const metaData = {
+      total,
+      page,
+      limit,
+      totalPages,
+    };
+    return { users, metaData };
+  };
 
   toggleProfileVisibility = async (userId: string) => {
     const existingUser = await this.findActiveUserOrThrow(userId);
@@ -247,9 +250,10 @@ export class UserService {
       return "none";
     }
 
-    return "pending request";
+    return pendingRequest.senderId.toString() === viewerId
+      ? "sent_request"
+      : "received_request";
   };
-
   private checkFriendshipCached = async (
     viewerId: string,
     targetUserId: string,

@@ -1,13 +1,24 @@
-import { QueryFilter, Types } from "mongoose";
+import { HydratedDocument, QueryFilter, Types } from "mongoose";
+import { inject, injectable } from "tsyringe";
 import { AbstractRepository } from "../../../lib/db/abstract.repository.js";
+import { TOKENS } from "../../../lib/di/tokens.js";
 import { IUser } from "../interface/user.interface.js";
 import User, { type UserDocument } from "../model/user.model";
-import { injectable } from "tsyringe";
-import { HydratedDocument } from "mongoose";
+import { BlockListRepository } from "./block-list.repo.js";
+import { FriendListRepository } from "./friend-list.repo.js";
+import { RequestRepository } from "./request.repo.js";
 export type UserCounter = "followersCount" | "followingCount";
+
 @injectable()
 export class UserRepository extends AbstractRepository<IUser> {
-  constructor() {
+  constructor(
+    @inject(TOKENS.BlockListRepository)
+    private readonly blockListRepository: BlockListRepository,
+    @inject(TOKENS.FriendListRepository)
+    private readonly friendListRepository: FriendListRepository,
+    @inject(TOKENS.RequestRepository)
+    private readonly requestRepository: RequestRepository,
+  ) {
     super(User);
   }
 
@@ -21,60 +32,94 @@ export class UserRepository extends AbstractRepository<IUser> {
       isDeleted: false,
     }).select("-password -__v");
   }
-  async getProfiles(
-    viewerId: string,
-    q: string = "",
-    { skip, limit }: { skip: number; limit: number },
-  ): Promise<[HydratedDocument<IUser>[], number]> {
-    const filter: QueryFilter<IUser> = {};
 
-    ((filter._id = { $ne: viewerId }),
-      (filter.$or = [
-        { bio: { $regex: q, $options: "i" } },
-        { username: { $regex: q, $options: "i" } },
-        { email: { $regex: q, $options: "i" } },
-      ]));
-    filter.isDeleted = false;
-    const [data, total] = await Promise.all([
-      User.find(filter)
-        .sort({ createdAt: -1 })
-        .skip(skip)
-        .limit(limit)
-        .select("-password -__v"),
-      User.countDocuments(filter),
+  async excludedUserIdsSearch(userId: string): Promise<Types.ObjectId[]> {
+    const userObjectId = new Types.ObjectId(userId);
+    const excludedIds: Types.ObjectId[] = [userObjectId];
+
+    const [deactivatedUsers, blockedDocs] = await Promise.all([
+      this.getMany({ _id: { $ne: userObjectId }, isDeleted: true }),
+      this.blockListRepository.getMany({
+        $or: [{ userId: userObjectId }, { blockedUserId: userObjectId }],
+      }),
     ]);
 
-    return [data, total];
+    deactivatedUsers.forEach((user) => {
+      if (user?._id) excludedIds.push(user._id as Types.ObjectId);
+    });
+
+    blockedDocs.forEach((doc) => {
+      if (doc.userId.toString() === userId) {
+        excludedIds.push(doc.blockedUserId as Types.ObjectId);
+      } else {
+        excludedIds.push(doc.userId as Types.ObjectId);
+      }
+    });
+
+    return excludedIds;
+  }
+  async exludedUserIdsSuggest(userId: string): Promise<Types.ObjectId[]> {
+    const userObjectId = new Types.ObjectId(userId);
+    const excludedIds: Types.ObjectId[] = [userObjectId];
+
+    const [deactivatedUsers, blockedDocs, friendsDocs, requestDocs] =
+      await Promise.all([
+        this.getMany({ _id: { $ne: userObjectId }, isDeleted: true }),
+        this.blockListRepository.getMany({
+          $or: [{ userId: userObjectId }, { blockedUserId: userObjectId }],
+        }),
+        this.friendListRepository.getMany({
+          $or: [{ userId: userObjectId }, { friendId: userObjectId }],
+        }),
+        this.requestRepository.getMany({ senderId: userId }),
+      ]);
+
+    deactivatedUsers.forEach((user) => {
+      if (user?._id) excludedIds.push(user._id as Types.ObjectId);
+    });
+
+    blockedDocs.forEach((doc) => {
+      if (doc.userId.toString() === userId) {
+        excludedIds.push(doc.blockedUserId as Types.ObjectId);
+      } else {
+        excludedIds.push(doc.userId as Types.ObjectId);
+      }
+    });
+    requestDocs.forEach((doc) =>
+      excludedIds.push(doc?.receiverId as Types.ObjectId),
+    );
+
+    friendsDocs.forEach((doc) => {
+      if (doc.userId.toString() === userId) {
+        excludedIds.push(doc.friendId as Types.ObjectId);
+      } else {
+        excludedIds.push(doc.userId as Types.ObjectId);
+      }
+    });
+    return excludedIds;
   }
 
-  async getUsers(
-    filter: QueryFilter<IUser>,
-    { skip, limit }: { skip: number; limit: number },
-  ): Promise<[HydratedDocument<IUser>[], number]> {
-    const [data, total] = await Promise.all([
-      User.find(filter)
-        .sort({ createdAt: -1 })
-        .skip(skip)
-        .limit(limit)
-        .select("-password -__v"),
-      User.countDocuments(filter),
-    ]);
-    return [data, total];
-  }
   async findPaginated(
     filter: QueryFilter<IUser>,
     page: number,
     limit: number,
     newestFirst: boolean = true,
+    excludedIds: Types.ObjectId[] = [],
   ) {
+    const combinedFilter: QueryFilter<IUser> =
+      excludedIds.length > 0
+        ? {
+            $and: [filter, { _id: { $nin: excludedIds } }],
+          }
+        : filter;
     const [users, total] = await Promise.all([
-      this.getMany(filter, {
+      this.getMany(combinedFilter, {
         skip: (page - 1) * limit,
         limit,
         sort: { createdAt: newestFirst ? -1 : 1 },
         select: "_id username profilePicture",
       }),
-      User.countDocuments(filter),
+      User.countDocuments(combinedFilter),
     ]);
     return { users, total };
   }
