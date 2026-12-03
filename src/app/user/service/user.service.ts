@@ -12,6 +12,7 @@ import { FriendListRepository } from "../repository/friend-list.repo";
 import { RequestRepository } from "../repository/request.repo";
 import { BlockListRepository } from "../repository/block-list.repo";
 import { QueryFilter } from "mongoose";
+
 type FriendStatus = "friends" | "pending request" | "none";
 
 @injectable()
@@ -145,6 +146,24 @@ export class UserService {
   uploadProfilePicture = (file: Express.Multer.File, userId: string) =>
     this.uploadUserImage(file, userId, "profile-pictures", "profilePicture");
 
+  getProfilePicPresignedUrl = async (
+    file: Partial<Express.Multer.File>,
+    userId: string,
+  ) => {
+    return await this.cloudProvider.generatePresignedUrl(
+      file,
+      `users/${userId}/profile-pictures`,
+    );
+  };
+  getCoverPicPresignedUrl = async (
+    file: Partial<Express.Multer.File>,
+    userId: string,
+  ) => {
+    return await this.cloudProvider.generatePresignedUrl(
+      file,
+      `users/${userId}/cover-pictures`,
+    );
+  };
   uploadCoverPicture = (file: Express.Multer.File, userId: string) =>
     this.uploadUserImage(file, userId, "cover-pictures", "coverPicture");
 

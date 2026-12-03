@@ -132,6 +132,44 @@ export class UserController {
       return next(error);
     }
   };
+  generateProfilePicPresignedUrl = async (
+    req: Request,
+    res: Response,
+    next: NextFunction,
+  ) => {
+    try {
+      const { fileName, contentType } = req.body;
+      const url = await this.userService.getProfilePicPresignedUrl(
+        { mimetype: contentType, originalname: fileName },
+        req.user?.id,
+      );
+      return res.status(201).json({
+        success: true,
+        data: { url },
+      });
+    } catch (error) {
+      return next(error);
+    }
+  };
+  generateCoverPicPresignedUrl = async (
+    req: Request,
+    res: Response,
+    next: NextFunction,
+  ) => {
+    try {
+      const { fileName, contentType } = req.body;
+      const url = await this.userService.getCoverPicPresignedUrl(
+        { mimetype: contentType, originalname: fileName },
+        req.user?.id,
+      );
+      return res.status(201).json({
+        success: true,
+        data: { url },
+      });
+    } catch (error) {
+      return next(error);
+    }
+  };
   deleteProfilePicture = async (
     req: Request,
     res: Response,

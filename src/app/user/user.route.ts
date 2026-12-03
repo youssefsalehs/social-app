@@ -21,6 +21,17 @@ const friendListController = container.resolve<FriendListController>(
 );
 const userRouter = Router();
 
+//presigned url
+userRouter.post(
+  "/get-profile-pic-presigned-url",
+  guard,
+  userController.generateProfilePicPresignedUrl,
+);
+userRouter.post(
+  "/get-cover-pic-presigned-url",
+  guard,
+  userController.generateCoverPicPresignedUrl,
+);
 // friend requests
 userRouter.get(
   "/pending-requests",

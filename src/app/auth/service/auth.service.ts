@@ -157,11 +157,11 @@ export class AuthService {
       { _id: user._id },
       { $addToSet: { FCMTokens: loginDto.fcmToken } },
     );
-    this.firebaseProvider.send(
-      loginDto.fcmToken as string,
-      "Glimpse",
-      "Welcome back to Glimpse",
-    );
+    // this.firebaseProvider.send(
+    //   loginDto.fcmToken as string,
+    //   "Glimpse",
+    //   "Welcome back to Glimpse",
+    // );
     return { user, tokens: { accessToken, refreshToken } };
   };
   sendOtp = async (sendOtpDto: SendOtpDto) => {

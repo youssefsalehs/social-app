@@ -12,6 +12,8 @@ interface S3Config {
   secretKey: string;
   bucketName: string;
 }
+import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
+import { toSeconds } from "../utils/time";
 export class S3CloudProvider implements ICloudProvider {
   private client: S3Client;
   private readonly bucketName: string;
@@ -50,5 +52,19 @@ export class S3CloudProvider implements ICloudProvider {
     // });
     // await this.client.send(command);
     return Promise.resolve(new Buffer("oo"));
+  }
+
+  async generatePresignedUrl(
+    file: Partial<Express.Multer.File>,
+    path: string,
+  ): Promise<string> {
+    const command = new PutObjectCommand({
+      Bucket: this.bucketName,
+      ContentType: file.mimetype,
+      Key: `${path}/${crypto.randomUUID()}-${file.originalname}`,
+    });
+    return await getSignedUrl(this.client, command, {
+      expiresIn: toSeconds(1, "minutes"),
+    });
   }
 }
