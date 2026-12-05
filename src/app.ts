@@ -11,6 +11,7 @@ export default function createApp() {
   app.use(cors({ origin: "*", credentials: true }));
   app.use(express.json());
   app.use("/api/v1", router);
+
   app.use(globalErrorHandler);
   return app;
 }
