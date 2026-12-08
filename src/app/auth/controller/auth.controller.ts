@@ -39,6 +39,7 @@ export class AuthController {
         return res.status(200).json({
           success: true,
           message: "an OTP code is sent to your email to complete login",
+          data: user,
         });
       }
       generateTokens(res, tokens.accessToken, tokens.refreshToken);
