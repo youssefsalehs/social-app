@@ -9,6 +9,11 @@ import { UpdateUserDto } from "./validation/user.validation";
 import { RequestController } from "./controller/request.controller";
 import { BlockListController } from "./controller/block.controller";
 import { FriendListController } from "./controller/friend.controller";
+import {
+  CreateGroupDto,
+  UpdateGroupNameDto,
+} from "./validation/group.validation";
+import { GroupController } from "./controller/group.controller";
 const userController = container.resolve<UserController>(TOKENS.UserController);
 const requestController = container.resolve<RequestController>(
   TOKENS.RequestController,
@@ -18,6 +23,9 @@ const blockListController = container.resolve<BlockListController>(
 );
 const friendListController = container.resolve<FriendListController>(
   TOKENS.FriendListController,
+);
+const groupController = container.resolve<GroupController>(
+  TOKENS.GroupController,
 );
 const userRouter = Router();
 
@@ -79,7 +87,33 @@ userRouter.delete(
   guard,
   blockListController.unblockUser,
 );
+//////////////////////////////////////////////////
+//===============chat app======================//
+//group
+userRouter
+  .route("/group")
+  .post(guard, validate(CreateGroupDto), groupController.createGroup)
+  .get(guard, groupController.getGroups);
 
+userRouter.delete("/group/:roomId", guard, groupController.removeGroup);
+userRouter.patch(
+  "/group/:roomId/update-name",
+  guard,
+  validate(UpdateGroupNameDto),
+  groupController.updateGroupName,
+);
+userRouter
+  .route("/group/:roomId/members/:userId")
+  .patch(guard, groupController.addMemberToGroup)
+  .delete(guard, groupController.removeMember);
+userRouter
+  .route("/group/:roomId/admins/:userId")
+  .patch(guard, groupController.addNewAdminToGroup)
+  .delete(guard, groupController.removeAdmin);
+userRouter
+  .route("/group/:roomId/leave-group")
+  .delete(guard, groupController.leaveGroup);
+/////////////////////////////////////////////////
 //profile info
 userRouter.get("/me", guard, userController.getMe);
 userRouter.put(

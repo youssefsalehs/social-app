@@ -15,6 +15,7 @@ export interface FindManyOptions {
   sort?: Record<string, SortOrder>;
   populate?: PopulateOptions | PopulateOptions[];
   select?: string | string[] | Record<string, 0 | 1>;
+  lean?: boolean;
 }
 export abstract class AbstractRepository<T> {
   constructor(private readonly model: Model<T>) {}
@@ -63,7 +64,9 @@ export abstract class AbstractRepository<T> {
     if (options.populate) {
       query.populate(options.populate as PopulateOptions | PopulateOptions[]);
     }
-
+    if (options.lean) {
+      query.lean(options.lean);
+    }
     return query.exec();
   }
   async count(filter: QueryFilter<T>): Promise<number> {

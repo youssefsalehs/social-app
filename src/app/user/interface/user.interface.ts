@@ -1,6 +1,8 @@
+import { ObjectId } from "mongoose";
 import { Gender, Provider } from "../../auth/enum/enum";
 
 export interface IUser {
+  _id: string | ObjectId;
   username: string;
   email: string;
   provider: Provider;

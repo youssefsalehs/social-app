@@ -27,6 +27,12 @@ import {
   nodemailerProvider,
 } from "../notification/init";
 import { TOKENS } from "./tokens";
+import { GroupRepository } from "../../app/user/repository/group.repository";
+import { MessageRepository } from "../../app/user/repository/message.repository";
+import { GroupService } from "../../app/user/service/group.service";
+import { MessageService } from "../../app/user/service/message.service";
+import { GroupController } from "../../app/user/controller/group.controller";
+import { MessageController } from "../../app/user/controller/message.controller";
 
 //services
 container.registerSingleton<AuthService>(TOKENS.AuthService, AuthService);
@@ -47,6 +53,11 @@ container.registerSingleton<BlockListService>(
 container.registerSingleton<FriendListService>(
   TOKENS.FriendListService,
   FriendListService,
+);
+container.registerSingleton<GroupService>(TOKENS.GroupService, GroupService);
+container.registerSingleton<MessageService>(
+  TOKENS.MessageService,
+  MessageService,
 );
 
 //controllers
@@ -79,6 +90,14 @@ container.registerSingleton<FriendListController>(
   TOKENS.FriendListController,
   FriendListController,
 );
+container.registerSingleton<GroupController>(
+  TOKENS.GroupController,
+  GroupController,
+);
+container.registerSingleton<MessageController>(
+  TOKENS.MessageController,
+  MessageController,
+);
 
 //repository
 container.registerSingleton<UserRepository>(
@@ -104,6 +123,14 @@ container.registerSingleton<FriendListRepository>(
 container.registerSingleton<BlockListRepository>(
   TOKENS.BlockListRepository,
   BlockListRepository,
+);
+container.registerSingleton<GroupRepository>(
+  TOKENS.GroupRepository,
+  GroupRepository,
+);
+container.registerSingleton<MessageRepository>(
+  TOKENS.MessageRepository,
+  MessageRepository,
 );
 
 //utils

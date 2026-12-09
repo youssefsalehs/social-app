@@ -9,6 +9,7 @@ import { IFriendList } from "../interface/friend-list.interface";
 import { FriendListRepository } from "../repository/friend-list.repo";
 import { RequestRepository } from "../repository/request.repo";
 import { UserRepository } from "./../repository/user.repo";
+import { IUser } from "../interface/user.interface";
 @injectable()
 export class FriendListService {
   private readonly friendsKey = "friends";
@@ -55,12 +56,30 @@ export class FriendListService {
   }
 
   getFriendsList = async (userId: string, query: PaginateDto) => {
-    const { friends, total, page, limit, totalPages } = await this.paginate(
+    const {
+      friends: rawFriends,
+      total,
+      page,
+      limit,
+      totalPages,
+    } = await this.paginate(
       {
         $or: [{ userId: userId }, { friendId: userId }],
       },
       query,
     );
+
+    const friends = rawFriends.map((friend) => {
+      if ((friend.friendId as IUser)._id.toString() === userId) {
+        const { friendId, ...rest } = friend;
+        return { ...rest, userId: undefined, friend: friendId };
+      }
+      if ((friend.userId as IUser)._id.toString() === userId) {
+        const { userId, ...rest } = friend;
+        return { ...rest, friendId: undefined, friend: userId };
+      }
+    });
+
     const metaData = {
       total,
       page,
@@ -69,6 +88,7 @@ export class FriendListService {
     };
     return { friends, metaData };
   };
+
   unfriendUser = async (userId: string, friendId: string) => {
     if (userId == friendId) {
       throw new AppError("You aren't autthorized to do this action", 403);

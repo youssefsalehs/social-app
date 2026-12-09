@@ -24,6 +24,7 @@ export class FriendListRepository extends AbstractRepository<IFriendList> {
         limit,
         sort: { createdAt: newestFirst ? -1 : 1 },
         populate: userPopulate,
+        lean: true,
       }),
       FriendList.countDocuments(filter),
     ]);

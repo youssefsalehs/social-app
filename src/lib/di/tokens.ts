@@ -1,3 +1,5 @@
+import { Message } from "node-mailjet";
+
 export const TOKENS = {
   AuthService: Symbol("AuthService"),
   UserService: Symbol("UserService"),
@@ -7,6 +9,8 @@ export const TOKENS = {
   BlockListService: Symbol("BlockListService"),
   FriendListService: Symbol("FriendListService"),
   NotificationService: Symbol("NotificationService"),
+  GroupService: Symbol("GroupService"),
+  MessageService: Symbol("MessageService"),
 
   AuthController: Symbol("AuthController"),
   UserController: Symbol("UserController"),
@@ -16,6 +20,8 @@ export const TOKENS = {
   BlockListController: Symbol("BlockListController"),
   FriendListController: Symbol("FriendListController"),
   NotificationController: Symbol("NotificationController"),
+  GroupController: Symbol("GroupController"),
+  MessageController: Symbol("MessageController"),
 
   AuthRepository: Symbol("AuthRepository"),
   UserRepository: Symbol("UserRepository"),
@@ -25,6 +31,8 @@ export const TOKENS = {
   FriendListRepository: Symbol("FriendListRepository"),
   BlockListRepository: Symbol("BlockListRepository"),
   NotificationRepository: Symbol("NotificationRepository"),
+  GroupRepository: Symbol("GroupRepository"),
+  MessageRepository: Symbol("MessageRepository"),
 
   S3CloudProvider: Symbol("S3CloudProvider"),
   CacheProvider: Symbol("CacheProvider"),

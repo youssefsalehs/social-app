@@ -48,6 +48,7 @@ export class AuthController {
         success: true,
         message: "user logged in successfully",
         data: user,
+        accessToken: tokens.accessToken,
       });
     } catch (error) {
       return next(error);
@@ -62,6 +63,7 @@ export class AuthController {
         success: true,
         message: "user logged in  successfully",
         data: user,
+        accessToken: tokens.accessToken,
       });
     } catch (error) {
       return next(error);
@@ -100,6 +102,7 @@ export class AuthController {
       return res.status(200).json({
         success: true,
         message: "user log in success",
+        accessToken,
       });
     } catch (error) {
       return next(error);
@@ -113,7 +116,11 @@ export class AuthController {
       generateTokens(res, accessToken, refreshToken);
       return res
         .status(200)
-        .json({ success: true, message: "Token refreshed successfully" });
+        .json({
+          success: true,
+          message: "Token refreshed successfully",
+          accessToken,
+        });
     } catch (error) {
       return next(error);
     }
