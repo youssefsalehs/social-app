@@ -29,6 +29,10 @@ const groupController = container.resolve<GroupController>(
 );
 const userRouter = Router();
 
+//testing
+// userRouter.get("/test", guard, friendListController.getFriends);
+userRouter.get("/test", guard, groupController.getGroups);
+
 //presigned url
 userRouter.post(
   "/get-profile-pic-presigned-url",
@@ -93,7 +97,7 @@ userRouter.delete(
 userRouter
   .route("/group")
   .post(guard, validate(CreateGroupDto), groupController.createGroup)
-  .get(guard, groupController.getGroups);
+  .get(guard, groupController.getGroupsList);
 
 userRouter.delete("/group/:roomId", guard, groupController.removeGroup);
 userRouter.patch(

@@ -58,7 +58,7 @@ export class GroupService {
     return group;
   };
   //for ui
-  getGroups = async (userId: string, query: PaginateDto) => {
+  getGroupsList = async (userId: string, query: PaginateDto) => {
     const { groups, total, totalPages, limit, page } = await this.paginate(
       {
         members: { $in: [userId] },
@@ -284,5 +284,13 @@ export class GroupService {
         returnDocument: "after",
       },
     );
+  };
+
+  getGroups = async (userId: string) => {
+    const groups = await this.groupRepository.getMany({
+      members: { $in: [userId] },
+    });
+
+    return groups;
   };
 }

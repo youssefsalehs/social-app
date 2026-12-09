@@ -26,6 +26,17 @@ export class FriendListController {
       next(error);
     }
   };
+  getFriends = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const targetUserId = (req?.params?.userId as string) || req?.user?.id;
+
+      const friends = await this.friendListService.getFriends(targetUserId);
+
+      res.status(200).json({ success: true, data: friends });
+    } catch (error) {
+      next(error);
+    }
+  };
   unfriendUser = async (req: Request, res: Response, next: NextFunction) => {
     try {
       await this.friendListService.unfriendUser(

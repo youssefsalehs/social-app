@@ -1,4 +1,4 @@
-import { Types } from "mongoose";
+import { HydratedDocument, Types } from "mongoose";
 import { inject, injectable } from "tsyringe";
 import { TOKENS } from "../../../lib/di/tokens";
 import { ICacheProvider } from "../../../pkg/cache/cache.interface";
@@ -44,7 +44,7 @@ export class FriendListService {
   }
   private async findActiveUserOrThrow(userId: Types.ObjectId | string) {
     const user = await this.userRepository.getOne({
-      _id: userId,
+      _id: new Types.ObjectId(userId),
       isDeleted: false,
     });
 
@@ -54,7 +54,7 @@ export class FriendListService {
 
     return user;
   }
-
+  // get friends for frontend
   getFriendsList = async (userId: string, query: PaginateDto) => {
     const {
       friends: rawFriends,
@@ -70,13 +70,19 @@ export class FriendListService {
     );
 
     const friends = rawFriends.map((friend) => {
-      if ((friend.friendId as IUser)._id.toString() === userId) {
+      if (
+        (friend.friendId as HydratedDocument<IUser>)._id.toString() === userId
+      ) {
         const { friendId, ...rest } = friend;
-        return { ...rest, userId: undefined, friend: friendId };
+
+        return { ...rest, userId: undefined, friend: rest.userId };
       }
-      if ((friend.userId as IUser)._id.toString() === userId) {
+      if (
+        (friend.userId as HydratedDocument<IUser>)._id.toString() === userId
+      ) {
         const { userId, ...rest } = friend;
-        return { ...rest, friendId: undefined, friend: userId };
+
+        return { ...rest, friendId: undefined, friend: rest.friendId };
       }
     });
 
@@ -113,5 +119,38 @@ export class FriendListService {
     const key2 = `${this.friendsKey}:${friendId}`;
     await this.cacheProvider.sRem(key1, friendId);
     await this.cacheProvider.sRem(key2, userId);
+  };
+
+  getFriends = async (userId: string) => {
+    const rawFriends = await this.friendListRepository.getMany(
+      {
+        $or: [{ userId: userId }, { friendId: userId }],
+      },
+      {
+        lean: true,
+        populate: [
+          { path: "userId", select: "username profilePicture" },
+          { path: "friendId", select: "username profilePicture" },
+        ],
+      },
+    );
+
+    const friends = rawFriends.map((friend) => {
+      if (
+        (friend.friendId as HydratedDocument<IUser>)._id.toString() === userId
+      ) {
+        const { friendId, ...rest } = friend;
+
+        return { ...rest, userId: undefined, friend: rest.userId };
+      }
+      if (
+        (friend.userId as HydratedDocument<IUser>)._id.toString() === userId
+      ) {
+        const { userId, ...rest } = friend;
+
+        return { ...rest, friendId: undefined, friend: rest.friendId };
+      }
+    });
+    return friends;
   };
 }

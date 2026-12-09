@@ -12,9 +12,9 @@ export class GroupController {
     private readonly groupService: GroupService,
   ) {}
   //only admins controllers
-  getGroups = async (req: Request, res: Response, next: NextFunction) => {
+  getGroupsList = async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const { groups, metaData } = await this.groupService.getGroups(
+      const { groups, metaData } = await this.groupService.getGroupsList(
         req.user?.id as string,
         req.query as unknown as PaginateDto,
       );
@@ -22,6 +22,17 @@ export class GroupController {
         success: true,
         data: groups,
         metaData,
+      });
+    } catch (err) {
+      return next(err);
+    }
+  };
+  getGroups = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const groups = await this.groupService.getGroups(req.user?.id as string);
+      return res.status(200).json({
+        success: true,
+        data: groups,
       });
     } catch (err) {
       return next(err);
