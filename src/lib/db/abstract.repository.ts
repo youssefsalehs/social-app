@@ -8,6 +8,7 @@ import {
   QueryOptions,
   SortOrder,
   UpdateQuery,
+  UpdateResult,
 } from "mongoose";
 export interface FindManyOptions {
   skip?: number;
@@ -71,5 +72,16 @@ export abstract class AbstractRepository<T> {
   }
   async count(filter: QueryFilter<T>): Promise<number> {
     return this.model.countDocuments(filter);
+  }
+
+  async updateMany(
+    filter: QueryFilter<T>,
+    newData: UpdateQuery<T>,
+  ): Promise<UpdateResult> {
+    return this.model.updateMany(filter, newData);
+  }
+
+  async deleteMany(filter: QueryFilter<T>): Promise<DeleteResult> {
+    return this.model.deleteMany(filter);
   }
 }

@@ -5,6 +5,8 @@ import { ICloudProvider } from "../../../pkg/cloud/cloud.interface";
 import { AppError } from "../../../pkg/error/error";
 import * as postErrors from "../../post/errors";
 import { PostRepository } from "../../post/repository/post.repository";
+import { OnModel } from "../../notification/interface/notification.interface";
+import { NotificationService } from "../../notification/service/notification.service";
 import {
   CreateCommentDto,
   PaginatedComments,
@@ -24,6 +26,8 @@ export class CommentService {
     private readonly postRepository: PostRepository,
     @inject(TOKENS.S3CloudProvider)
     private readonly cloudProvider: ICloudProvider,
+    @inject(TOKENS.NotificationService)
+    private readonly notificationService: NotificationService,
   ) {}
   private paginate = async (
     filter: Record<string, unknown>,
@@ -137,7 +141,22 @@ export class CommentService {
       media: mediaKeys,
     });
 
+    if (!comment) {
+      throw new AppError("failed to create comment", 500);
+    }
+
     await this.postRepository.incrementCounter(post._id, "commentsCount", 1);
+
+    if (post.userId && post.userId.toString() !== userId) {
+      await this.notificationService.createNotification({
+        recipientId: post.userId,
+        senderId: new Types.ObjectId(userId),
+        type: "comment",
+        targetId: comment._id,
+        onModel: OnModel.Comment,
+      });
+    }
+
     return comment;
   };
 
@@ -190,5 +209,9 @@ export class CommentService {
       await this.commentRepository.deleteWithDescendants(commentId);
     const by = -deletedCount;
     await this.postRepository.incrementCounter(post._id, "commentsCount", by);
+    await this.notificationService.deleteNotificationsByTarget(
+      new Types.ObjectId(commentId),
+      OnModel.Comment,
+    );
   };
 }
