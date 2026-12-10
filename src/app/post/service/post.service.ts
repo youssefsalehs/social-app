@@ -2,12 +2,7 @@ import { Types } from "mongoose";
 import { inject, injectable } from "tsyringe";
 import { TOKENS } from "../../../lib/di/tokens";
 import { ICloudProvider } from "../../../pkg/cloud/cloud.interface";
-import {
-  CreatePostDto,
-  PaginatedPosts,
-  PaginateDto,
-  UpdatePostDto,
-} from "../dto/post.dto";
+import { CreatePostDto, UpdatePostDto } from "../dto/post.dto";
 import * as postErrors from "../errors";
 import { IPost } from "../interface/post.interface";
 import { PostDocument, PostRepository } from "../repository/post.repository";
@@ -15,6 +10,10 @@ import { UserRepository } from "../../user/repository/user.repo";
 import * as userErrors from "../../user/errors";
 import { ICacheProvider } from "../../../pkg/cache/cache.interface";
 import { BlockListRepository } from "../../user/repository/block-list.repo";
+import {
+  PaginatedData,
+  PaginateDto,
+} from "../../../lib/interface/pagination.interface";
 type FeedVisibilityStatus = "OK" | "PRIVATE_NOT_FRIEND" | "BLOCKED";
 
 @injectable()
@@ -63,16 +62,16 @@ export class PostService {
   private paginate = async (
     filter: Record<string, unknown>,
     { page = 1, limit = 10 }: PaginateDto,
-  ): Promise<PaginatedPosts<IPost>> => {
+  ): Promise<PaginatedData<IPost>> => {
     const parsedPage = Math.max(1, Number(page) || 1);
     const parsedLimit = Math.min(50, Number(limit) || 10);
-    const { posts, total } = await this.postRepository.findPostsPaginated(
+    const { posts: data, total } = await this.postRepository.findPostsPaginated(
       filter,
       page,
       limit,
     );
     return {
-      posts,
+      data,
       total,
       page: parsedPage,
       limit: parsedLimit,
@@ -150,7 +149,7 @@ export class PostService {
     const friendsKey = `${this.friendsKey}:${viewerId}`;
     const friendIds = await this.cacheProvider.sMembers(friendsKey);
     friendIds.push(viewerId);
-    const { posts, total, page, limit, totalPages } = await this.paginate(
+    const { data, total, page, limit, totalPages } = await this.paginate(
       {
         userId: { $in: friendIds.map((id) => new Types.ObjectId(id)) },
         isDeleted: false,
@@ -164,7 +163,7 @@ export class PostService {
       limit,
       totalPages,
     };
-    return { posts, metaData };
+    return { data, metaData };
   };
 
   getActivePosts = async (
@@ -216,7 +215,7 @@ export class PostService {
       }
     }
 
-    const { posts, total, page, limit, totalPages } = await this.paginate(
+    const { data, total, page, limit, totalPages } = await this.paginate(
       {
         userId,
         isDeleted: false,
@@ -225,7 +224,7 @@ export class PostService {
     );
 
     return {
-      posts,
+      data,
       visibility: "OK" as FeedVisibilityStatus,
       metaData: {
         total,
@@ -237,7 +236,7 @@ export class PostService {
   };
 
   getMyHiddenPosts = async (userId: string, query: PaginateDto) => {
-    const { posts, total, page, limit, totalPages } = await this.paginate(
+    const { data, total, page, limit, totalPages } = await this.paginate(
       {
         userId,
         isDeleted: true,
@@ -252,7 +251,7 @@ export class PostService {
       totalPages,
     };
 
-    return { posts, metaData };
+    return { data, metaData };
   };
   updatePost = async (postId: string, userId: string, dto: UpdatePostDto) => {
     await this.getOwenedPost(postId, userId);

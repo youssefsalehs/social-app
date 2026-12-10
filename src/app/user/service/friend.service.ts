@@ -3,13 +3,16 @@ import { inject, injectable } from "tsyringe";
 import { TOKENS } from "../../../lib/di/tokens";
 import { ICacheProvider } from "../../../pkg/cache/cache.interface";
 import { AppError } from "../../../pkg/error/error";
-import { PaginatedFriends, PaginateDto } from "../dto/friend.dto";
 import * as userErrors from "../errors";
 import { IFriendList } from "../interface/friend-list.interface";
 import { FriendListRepository } from "../repository/friend-list.repo";
 import { RequestRepository } from "../repository/request.repo";
 import { UserRepository } from "./../repository/user.repo";
 import { IUser } from "../interface/user.interface";
+import {
+  PaginatedData,
+  PaginateDto,
+} from "../../../lib/interface/pagination.interface";
 @injectable()
 export class FriendListService {
   private readonly friendsKey = "friends";
@@ -26,16 +29,13 @@ export class FriendListService {
   private async paginate(
     filter: Record<string, unknown>,
     { page = 1, limit = 10 }: PaginateDto,
-  ): Promise<PaginatedFriends<IFriendList>> {
+  ): Promise<PaginatedData<IFriendList>> {
     const parsedPage = Math.max(1, Number(page) || 1);
     const parsedLimit = Math.min(50, Number(limit) || 10);
-    const { friends, total } = await this.friendListRepository.findPaginated(
-      filter,
-      page,
-      limit,
-    );
+    const { friends: data, total } =
+      await this.friendListRepository.findPaginated(filter, page, limit);
     return {
-      friends,
+      data,
       total,
       page: parsedPage,
       limit: parsedLimit,
@@ -57,7 +57,7 @@ export class FriendListService {
   // get friends for frontend
   getFriendsList = async (userId: string, query: PaginateDto) => {
     const {
-      friends: rawFriends,
+      data: rawFriends,
       total,
       page,
       limit,

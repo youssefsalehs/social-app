@@ -2,7 +2,7 @@ import { NextFunction, Request, Response } from "express";
 import { inject, injectable } from "tsyringe";
 import { TOKENS } from "../../../lib/di/tokens";
 import { FriendListService } from "../service/friend.service";
-import { PaginateDto } from "../dto/friend.dto";
+import { PaginateDto } from "../../../lib/interface/pagination.interface";
 
 @injectable()
 export class FriendListController {
@@ -13,9 +13,7 @@ export class FriendListController {
 
   getFriendList = async (req: Request, res: Response, next: NextFunction) => {
     try {
-      console.log("here in friend list");
       const targetUserId = (req?.params?.userId as string) || req?.user?.id;
-      console.log(targetUserId);
       const { friends, metaData } = await this.friendListService.getFriendsList(
         targetUserId,
         req.query as unknown as PaginateDto,

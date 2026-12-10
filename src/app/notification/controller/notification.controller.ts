@@ -2,6 +2,7 @@ import { NextFunction, Request, Response } from "express";
 import { inject, injectable } from "tsyringe";
 import { TOKENS } from "../../../lib/di/tokens";
 import { NotificationService } from "../service/notification.service";
+import { PaginateDto } from "../../../lib/interface/pagination.interface";
 
 @injectable()
 export class NotificationController {
@@ -16,14 +17,14 @@ export class NotificationController {
     next: NextFunction,
   ) => {
     try {
-      const { notifications, metaData } =
+      const { data, metaData } =
         await this.notificationService.getUserNotifications(
           req.user!.id,
-          req.query as unknown as { page?: number; limit?: number },
+          req.query as unknown as PaginateDto,
         );
       return res.status(200).json({
         success: true,
-        data: notifications,
+        data,
         metaData,
       });
     } catch (err) {

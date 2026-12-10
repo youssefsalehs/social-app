@@ -7,15 +7,14 @@ import * as postErrors from "../../post/errors";
 import { PostRepository } from "../../post/repository/post.repository";
 import { OnModel } from "../../notification/interface/notification.interface";
 import { NotificationService } from "../../notification/service/notification.service";
-import {
-  CreateCommentDto,
-  PaginatedComments,
-  PaginateDto,
-  UpdateCommentDto,
-} from "../dto/comment.dto";
+import { CreateCommentDto, UpdateCommentDto } from "../dto/comment.dto";
 import * as commentErrors from "../errors";
 import { IComment } from "../interface/comment.interface";
 import { CommentRepository } from "../repository/comment.repository";
+import {
+  PaginatedData,
+  PaginateDto,
+} from "../../../lib/interface/pagination.interface";
 
 @injectable()
 export class CommentService {
@@ -32,13 +31,13 @@ export class CommentService {
   private paginate = async (
     filter: Record<string, unknown>,
     { page = 1, limit = 10 }: PaginateDto,
-  ): Promise<PaginatedComments<IComment>> => {
+  ): Promise<PaginatedData<IComment>> => {
     const parsedPage = Math.max(1, Number(page) || 1);
     const parsedLimit = Math.min(50, Number(limit) || 10);
-    const { comments, total } =
+    const { comments: data, total } =
       await this.commentRepository.findCommentsPaginated(filter, page, limit);
     return {
-      comments,
+      data,
       total,
       page: parsedPage,
       limit: parsedLimit,
@@ -63,7 +62,7 @@ export class CommentService {
     if (!postId) {
       throw new AppError("postId is required", 400);
     }
-    const { comments, total, page, limit, totalPages } = await this.paginate(
+    const { data, total, page, limit, totalPages } = await this.paginate(
       {
         postId: new Types.ObjectId(postId),
         parentId: { $exists: false },
@@ -77,11 +76,11 @@ export class CommentService {
       limit,
       totalPages,
     };
-    return { comments, metaData };
+    return { data, metaData };
   };
 
   getReplies = async (commentId: string, query: PaginateDto) => {
-    const { comments, total, page, limit, totalPages } = await this.paginate(
+    const { data, total, page, limit, totalPages } = await this.paginate(
       {
         parentId: new Types.ObjectId(commentId),
       },
@@ -94,7 +93,7 @@ export class CommentService {
       limit,
       totalPages,
     };
-    return { comments, metaData };
+    return { data, metaData };
   };
 
   getComment = async (commentId: string) => {

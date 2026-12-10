@@ -8,8 +8,11 @@ import { BlockListRepository } from "../repository/block-list.repo";
 import { FriendListRepository } from "../repository/friend-list.repo";
 import { RequestRepository } from "../repository/request.repo";
 import { UserRepository } from "./../repository/user.repo";
-import { PaginatedBlocks, PaginateDto } from "../dto/block.dto";
 import { IBlockList } from "../interface/block.interface";
+import {
+  PaginatedData,
+  PaginateDto,
+} from "../../../lib/interface/pagination.interface";
 @injectable()
 export class BlockListService {
   private readonly friendsKey = "friends";
@@ -28,16 +31,16 @@ export class BlockListService {
   private async paginate(
     filter: Record<string, unknown>,
     { page = 1, limit = 10 }: PaginateDto,
-  ): Promise<PaginatedBlocks<IBlockList>> {
+  ): Promise<PaginatedData<IBlockList>> {
     const parsedPage = Math.max(1, Number(page) || 1);
     const parsedLimit = Math.min(50, Number(limit) || 10);
-    const { blocks, total } = await this.blockListRepository.findPaginated(
+    const { blocks:data, total } = await this.blockListRepository.findPaginated(
       filter,
       page,
       limit,
     );
     return {
-      blocks,
+      data,
       total,
       page: parsedPage,
       limit: parsedLimit,
@@ -126,7 +129,7 @@ export class BlockListService {
     });
   };
   getBlockList = async (userId: string, query: PaginateDto) => {
-    const { blocks, total, page, limit, totalPages } = await this.paginate(
+    const { data, total, page, limit, totalPages } = await this.paginate(
       {
         userId,
       },
@@ -138,6 +141,6 @@ export class BlockListService {
       limit,
       totalPages,
     };
-    return { blocks, metaData };
+    return {data, metaData };
   };
 }

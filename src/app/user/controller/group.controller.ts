@@ -3,7 +3,7 @@ import { inject, injectable } from "tsyringe";
 import { TOKENS } from "../../../lib/di/tokens";
 import { IGroup } from "../interface/group.interface";
 import { GroupService } from "../service/group.service";
-import { PaginateDto } from "../dto/group.dto";
+import { PaginateDto } from "../../../lib/interface/pagination.interface";
 
 @injectable()
 export class GroupController {
@@ -14,13 +14,13 @@ export class GroupController {
   //only admins controllers
   getGroupsList = async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const { groups, metaData } = await this.groupService.getGroupsList(
+      const { data, metaData } = await this.groupService.getGroupsList(
         req.user?.id as string,
         req.query as unknown as PaginateDto,
       );
       return res.status(200).json({
         success: true,
-        data: groups,
+        data,
         metaData,
       });
     } catch (err) {

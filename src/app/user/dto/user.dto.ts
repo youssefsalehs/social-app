@@ -20,15 +20,3 @@ export interface GetProfilesDto {
   limit?: number;
   page?: number;
 }
-export interface PaginateDto {
-  page?: number;
-  limit?: number;
-}
-
-export interface PaginatedUsers<T> {
-  users: Partial<T>[];
-  page: number;
-  limit: number;
-  total: number;
-  totalPages: number;
-}

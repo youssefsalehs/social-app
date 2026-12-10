@@ -1,8 +1,9 @@
 import { NextFunction, Request, Response } from "express";
 import { inject, injectable } from "tsyringe";
 import { TOKENS } from "../../../lib/di/tokens";
-import { CreatePostDto, PaginateDto, UpdatePostDto } from "../dto/post.dto";
+import { CreatePostDto, UpdatePostDto } from "../dto/post.dto";
 import { PostService } from "../service/post.service";
+import { PaginateDto } from "../../../lib/interface/pagination.interface";
 
 @injectable()
 export class PostController {
@@ -43,11 +44,11 @@ export class PostController {
 
   getPosts = async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const { posts, metaData } = await this.postService.getPosts(
+      const { data, metaData } = await this.postService.getPosts(
         req.user?.id as string,
         req.query as unknown as PaginateDto,
       );
-      return res.status(200).json({ success: true, data: posts, metaData });
+      return res.status(200).json({ success: true, data, metaData });
     } catch (err) {
       return next(err);
     }
@@ -72,11 +73,11 @@ export class PostController {
     next: NextFunction,
   ) => {
     try {
-      const { posts, metaData } = await this.postService.getMyHiddenPosts(
+      const { data, metaData } = await this.postService.getMyHiddenPosts(
         req?.user?.id as string,
         req.query as unknown as PaginateDto,
       );
-      return res.status(200).json({ success: true, data: posts, metaData });
+      return res.status(200).json({ success: true, data, metaData });
     } catch (err) {
       return next(err);
     }

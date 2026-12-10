@@ -8,8 +8,11 @@ import { FriendListRepository } from "../repository/friend-list.repo";
 import { GroupRepository } from "../repository/group.repository";
 import { RequestRepository } from "../repository/request.repo";
 import { UserRepository } from "./../repository/user.repo";
+import {
+  PaginatedData,
+  PaginateDto,
+} from "../../../lib/interface/pagination.interface";
 
-import { PaginatedGroups, PaginateDto } from "../dto/group.dto";
 @injectable()
 export class GroupService {
   private readonly friendsKey = "friends";
@@ -28,16 +31,16 @@ export class GroupService {
   private async paginate(
     filter: Record<string, unknown>,
     { page = 1, limit = 10 }: PaginateDto,
-  ): Promise<PaginatedGroups<IGroup>> {
+  ): Promise<PaginatedData<IGroup>> {
     const parsedPage = Math.max(1, Number(page) || 1);
     const parsedLimit = Math.min(50, Number(limit) || 10);
-    const { groups, total } = await this.groupRepository.findPaginated(
+    const { groups: data, total } = await this.groupRepository.findPaginated(
       filter,
       page,
       limit,
     );
     return {
-      groups,
+      data,
       total,
       page: parsedPage,
       limit: parsedLimit,
@@ -59,7 +62,7 @@ export class GroupService {
   };
   //for ui
   getGroupsList = async (userId: string, query: PaginateDto) => {
-    const { groups, total, totalPages, limit, page } = await this.paginate(
+    const { data, total, totalPages, limit, page } = await this.paginate(
       {
         members: { $in: [userId] },
       },
@@ -71,7 +74,7 @@ export class GroupService {
       limit,
       totalPages,
     };
-    return { groups, metaData };
+    return { data, metaData };
   };
   removeGroup = async (userId: string, roomId: string) => {
     const group = await this.groupRepository.getOne({ roomId });

@@ -1,7 +1,7 @@
 import { Types } from "mongoose";
 import { inject, injectable } from "tsyringe";
 import { TOKENS } from "../../../lib/di/tokens";
-import { PaginatedNotifications, PaginateDto } from "../dto/notification.dto";
+
 import * as notificationErrors from "../error";
 import {
   INotification,
@@ -9,6 +9,10 @@ import {
   OnModel,
 } from "../interface/notification.interface";
 import { NotificationRepository } from "../repository/notification.repository";
+import {
+  PaginatedData,
+  PaginateDto,
+} from "../../../lib/interface/pagination.interface";
 
 type NotificationType = (typeof NOTIFICATION_TYPES)[number];
 
@@ -21,13 +25,13 @@ export class NotificationService {
   private paginate = async (
     filter: Record<string, unknown>,
     { page = 1, limit = 10 }: PaginateDto,
-  ): Promise<PaginatedNotifications<INotification>> => {
+  ): Promise<PaginatedData<INotification>> => {
     const parsedPage = Math.max(1, Number(page) || 1);
     const parsedLimit = Math.min(50, Number(limit) || 10);
-    const { notifications, total } =
+    const { notifications: data, total } =
       await this.notificationRepository.findPaginated(filter, page, limit);
     return {
-      notifications,
+      data,
       total,
       page: parsedPage,
       limit: parsedLimit,
@@ -48,12 +52,11 @@ export class NotificationService {
     return this.notificationRepository.create(data);
   };
 
-  getUserNotifications = async (
-    userId: string,
-    query: { page?: number; limit?: number },
-  ) => {
-    const { notifications, total, page, limit, totalPages } =
-      await this.paginate({ recipientId: userId }, query);
+  getUserNotifications = async (userId: string, query: PaginateDto) => {
+    const { data, total, page, limit, totalPages } = await this.paginate(
+      { recipientId: userId },
+      query,
+    );
 
     const metaData = {
       total,
@@ -62,7 +65,7 @@ export class NotificationService {
       totalPages: Math.ceil(total / limit),
     };
     return {
-      notifications,
+      data,
       metaData,
     };
   };

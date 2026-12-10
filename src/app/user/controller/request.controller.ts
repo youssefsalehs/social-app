@@ -2,7 +2,7 @@ import { inject, injectable } from "tsyringe";
 import { TOKENS } from "../../../lib/di/tokens";
 import { RequestService } from "../service/request.service";
 import { NextFunction, Request, Response } from "express";
-import { PaginateDto } from "../dto/request.dto";
+import { PaginateDto } from "../../../lib/interface/pagination.interface";
 
 @injectable()
 export class RequestController {
@@ -32,12 +32,11 @@ export class RequestController {
     next: NextFunction,
   ) => {
     try {
-      const { requests, metaData } =
-        await this.requestService.getPendingRequests(
-          req?.user?.id,
-          req.query as unknown as PaginateDto,
-        );
-      res.status(200).json({ success: true, requests, metaData });
+      const { data, metaData } = await this.requestService.getPendingRequests(
+        req?.user?.id,
+        req.query as unknown as PaginateDto,
+      );
+      res.status(200).json({ success: true, data, metaData });
     } catch (error) {
       next(error);
     }

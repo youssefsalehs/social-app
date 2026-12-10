@@ -2,7 +2,8 @@ import { NextFunction, Request, Response } from "express";
 import { inject, injectable } from "tsyringe";
 import { TOKENS } from "../../../lib/di/tokens";
 import { UserService } from "../service/user.service";
-import { GetProfilesDto, PaginateDto } from "./../dto/user.dto";
+import { GetProfilesDto } from "./../dto/user.dto";
+import { PaginateDto } from "../../../lib/interface/pagination.interface";
 
 @injectable()
 export class UserController {
@@ -13,13 +14,13 @@ export class UserController {
   getProfiles = async (req: Request, res: Response, next: NextFunction) => {
     try {
       const filters = req.query;
-      const { users, metaData } = await this.userService.getProfiles(
+      const { data, metaData } = await this.userService.getProfiles(
         filters as unknown as GetProfilesDto,
         req.user?.id,
       );
       return res.status(200).json({
         success: true,
-        data: users,
+        data,
         metaData,
       });
     } catch (error) {
@@ -29,11 +30,11 @@ export class UserController {
 
   getSuggestions = async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const { users, metaData } = await this.userService.getSuggestions(
+      const { data, metaData } = await this.userService.getSuggestions(
         req.user!.id,
         req.query as unknown as PaginateDto,
       );
-      return res.status(200).json({ success: true, data: users, metaData });
+      return res.status(200).json({ success: true, data, metaData });
     } catch (error) {
       return next(error);
     }

@@ -4,7 +4,7 @@ import { TOKENS } from "../../../lib/di/tokens";
 import { ICacheProvider } from "../../../pkg/cache/cache.interface";
 import { ICloudProvider } from "../../../pkg/cloud/cloud.interface";
 import { AppError } from "../../../pkg/error/error";
-import { GetProfilesDto, PaginateDto, PaginatedUsers } from "../dto/user.dto";
+import { GetProfilesDto } from "../dto/user.dto";
 import * as userErrors from "../errors";
 import { IUser } from "../interface/user.interface";
 import { UserRepository } from "./../repository/user.repo";
@@ -12,6 +12,10 @@ import { FriendListRepository } from "../repository/friend-list.repo";
 import { RequestRepository } from "../repository/request.repo";
 import { BlockListRepository } from "../repository/block-list.repo";
 import { QueryFilter } from "mongoose";
+import {
+  PaginatedData,
+  PaginateDto,
+} from "../../../lib/interface/pagination.interface";
 
 type FriendStatus = "friends" | "sent_request" | "received_request" | "none";
 
@@ -36,10 +40,10 @@ export class UserService {
     { page = 1, limit = 10 }: PaginateDto,
     newestFirst: boolean = false,
     excludedIds: Types.ObjectId[],
-  ): Promise<PaginatedUsers<IUser>> {
+  ): Promise<PaginatedData<IUser>> {
     const parsedPage = Math.max(1, Number(page) || 1);
     const parsedLimit = Math.min(50, Number(limit) || 10);
-    const { users, total } = await this.userRepository.findPaginated(
+    const { users: data, total } = await this.userRepository.findPaginated(
       filter,
       page,
       limit,
@@ -47,7 +51,7 @@ export class UserService {
       excludedIds,
     );
     return {
-      users,
+      data,
       total,
       page: parsedPage,
       limit: parsedLimit,
@@ -65,9 +69,9 @@ export class UserService {
     ];
     const excludedIds =
       await this.userRepository.excludedUserIdsSearch(viewerId);
-    const { users, total, page, limit, totalPages } = await this.paginate(
+    const { data, total, page, limit, totalPages } = await this.paginate(
       filter,
-      { page: filters?.page, limit: filters?.limit },
+      { page: filters?.page ?? 1, limit: filters?.limit ?? 10 },
       false,
       excludedIds,
     );
@@ -77,14 +81,14 @@ export class UserService {
       limit,
       totalPages,
     };
-    return { users, metaData };
+    return { data, metaData };
   };
 
   getSuggestions = async (viewerId: string, query: PaginateDto) => {
     const excludedIds =
       await this.userRepository.exludedUserIdsSuggest(viewerId);
 
-    const { users, total, page, limit, totalPages } = await this.paginate(
+    const { data, total, page, limit, totalPages } = await this.paginate(
       {},
       query,
       false,
@@ -96,7 +100,7 @@ export class UserService {
       limit,
       totalPages,
     };
-    return { users, metaData };
+    return { data, metaData };
   };
 
   toggleProfileVisibility = async (userId: string) => {

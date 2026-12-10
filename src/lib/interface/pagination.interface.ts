@@ -1,10 +1,10 @@
 export interface PaginateDto {
-  page: number;
-  limit: number;
+  page?: number;
+  limit?: number;
 }
 
-export interface PaginatedFriends<T> {
-  friends: T[];
+export interface PaginatedData<T> {
+  data: T[];
   page: number;
   limit: number;
   total: number;

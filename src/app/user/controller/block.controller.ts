@@ -2,7 +2,8 @@ import { NextFunction, Request, Response } from "express";
 import { inject, injectable } from "tsyringe";
 import { TOKENS } from "../../../lib/di/tokens";
 import { BlockListService } from "../service/block.service";
-import { PaginateDto } from "../dto/block.dto";
+import { PaginateDto } from "../../../lib/interface/pagination.interface";
+
 
 @injectable()
 export class BlockListController {
@@ -37,11 +38,11 @@ export class BlockListController {
   };
   getBlockList = async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const { blocks, metaData } = await this.blockListService.getBlockList(
+      const {data, metaData } = await this.blockListService.getBlockList(
         req?.user?.id,
         req.query as unknown as PaginateDto,
       );
-      res.status(200).json({ success: true, blocks, metaData });
+      res.status(200).json({ success: true,data, metaData });
     } catch (error) {
       next(error);
     }

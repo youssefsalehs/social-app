@@ -1,12 +1,9 @@
 import { NextFunction, Request, Response } from "express";
 import { inject, injectable } from "tsyringe";
 import { TOKENS } from "../../../lib/di/tokens";
-import {
-  CreateCommentDto,
-  PaginateDto,
-  UpdateCommentDto,
-} from "../dto/comment.dto";
+import { CreateCommentDto, UpdateCommentDto } from "../dto/comment.dto";
 import { CommentService } from "../service/comment.service";
+import { PaginateDto } from "../../../lib/interface/pagination.interface";
 
 @injectable()
 export class CommentController {
@@ -22,11 +19,11 @@ export class CommentController {
   ) => {
     try {
       const { id } = req.params;
-      const { comments, metaData } = await this.commentService.getReplies(
+      const { data, metaData } = await this.commentService.getReplies(
         id as string,
         req.query as unknown as PaginateDto,
       );
-      return res.status(200).json({ success: true, data: comments, metaData });
+      return res.status(200).json({ success: true, data, metaData });
     } catch (err) {
       return next(err);
     }
@@ -37,11 +34,11 @@ export class CommentController {
     next: NextFunction,
   ) => {
     try {
-      const { comments, metaData } = await this.commentService.getComments(
+      const { data, metaData } = await this.commentService.getComments(
         req.params.postId as string,
         req.query as unknown as PaginateDto,
       );
-      return res.status(200).json({ success: true, data: comments, metaData });
+      return res.status(200).json({ success: true, data, metaData });
     } catch (err) {
       return next(err);
     }
