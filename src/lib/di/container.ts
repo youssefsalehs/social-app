@@ -33,11 +33,18 @@ import { GroupService } from "../../app/user/service/group.service";
 import { MessageService } from "../../app/user/service/message.service";
 import { GroupController } from "../../app/user/controller/group.controller";
 import { MessageController } from "../../app/user/controller/message.controller";
+import { NotificationController } from "../../app/notification/controller/notification.controller";
+import { NotificationRepository } from "../../app/notification/repository/notification.repository";
+import { NotificationService } from "../../app/notification/service/notification.service";
 
 //services
 container.registerSingleton<AuthService>(TOKENS.AuthService, AuthService);
 container.registerSingleton<UserService>(TOKENS.UserService, UserService);
 container.registerSingleton<PostService>(TOKENS.PostService, PostService);
+container.registerSingleton<NotificationService>(
+  TOKENS.NotificationService,
+  NotificationService,
+);
 container.registerSingleton<CommentService>(
   TOKENS.CommentService,
   CommentService,
@@ -72,6 +79,10 @@ container.registerSingleton<UserController>(
 container.registerSingleton<PostController>(
   TOKENS.PostController,
   PostController,
+);
+container.registerSingleton<NotificationController>(
+  TOKENS.NotificationController,
+  NotificationController,
 );
 container.registerSingleton<CommentController>(
   TOKENS.CommentController,
@@ -131,6 +142,10 @@ container.registerSingleton<GroupRepository>(
 container.registerSingleton<MessageRepository>(
   TOKENS.MessageRepository,
   MessageRepository,
+);
+container.registerSingleton<NotificationRepository>(
+  TOKENS.NotificationRepository,
+  NotificationRepository,
 );
 
 //utils

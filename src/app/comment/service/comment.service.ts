@@ -6,7 +6,7 @@ import { AppError } from "../../../pkg/error/error";
 import * as postErrors from "../../post/errors";
 import { PostRepository } from "../../post/repository/post.repository";
 import { OnModel } from "../../notification/interface/notification.interface";
-import { NotificationService } from "../../notification/service/notification.service";
+
 import { CreateCommentDto, UpdateCommentDto } from "../dto/comment.dto";
 import * as commentErrors from "../errors";
 import { IComment } from "../interface/comment.interface";
@@ -15,6 +15,7 @@ import {
   PaginatedData,
   PaginateDto,
 } from "../../../lib/interface/pagination.interface";
+import { NotificationService } from "../../notification/service/notification.service";
 
 @injectable()
 export class CommentService {
