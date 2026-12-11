@@ -7,12 +7,14 @@ import { postRouter } from "./app/post/post.route";
 
 import { userRouter } from "./app/user/user.route";
 import { GQLHandler } from "./graphql";
+import { chatRouter } from "./app/chat/chat.route";
 
 const router = Router();
 router.use("/auth", authRouter);
 router.use("/user", userRouter);
 router.use("/post", postRouter);
 router.use("/comment", commentRouter);
+router.use("/chat", chatRouter);
 router.use("/notification", notificationRouter);
 router.all("/graphql", GQLHandler);
 export default router;

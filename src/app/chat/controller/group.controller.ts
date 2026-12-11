@@ -56,7 +56,7 @@ export class GroupController {
     try {
       await this.groupService.removeGroup(
         req.user?.id,
-        req.params.roomId as string,
+        req.params.groupId as string,
       );
       return res.status(204).send();
     } catch (err) {
@@ -67,7 +67,7 @@ export class GroupController {
     try {
       await this.groupService.updateGroupName(
         req.user?.id,
-        req.params.roomId as string,
+        req.params.groupId as string,
         req.body as Partial<IGroup>,
       );
       return res.status(201).json({
@@ -87,7 +87,7 @@ export class GroupController {
       await this.groupService.addMemberToGroup(
         req.user?.id as string,
         req.params.userId as string,
-        req?.params?.roomId as string,
+        req.params.groupId as string,
       );
       return res.status(200).json({
         success: true,
@@ -106,7 +106,7 @@ export class GroupController {
       await this.groupService.addNewAdminToGroup(
         req.user?.id as string,
         req.params.userId as string,
-        req?.params?.roomId as string,
+        req.params.groupId as string,
       );
       return res.status(200).json({
         success: true,
@@ -121,7 +121,7 @@ export class GroupController {
       await this.groupService.removeMember(
         req.user?.id as string,
         req.params.userId as string,
-        req?.params?.roomId as string,
+        req.params.groupId as string,
       );
       return res.status(200).json({
         success: true,
@@ -136,7 +136,7 @@ export class GroupController {
       await this.groupService.removeAdmin(
         req.user?.id as string,
         req.params.userId as string,
-        req?.params?.roomId as string,
+        req.params.groupId as string,
       );
       return res.status(200).json({
         success: true,
@@ -151,7 +151,7 @@ export class GroupController {
     try {
       await this.groupService.leaveGroup(
         req?.user?.id as string,
-        req?.params?.roomId as string,
+        req.params.groupId as string,
       );
       return res.status(200).json({
         success: true,

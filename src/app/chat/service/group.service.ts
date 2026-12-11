@@ -1,30 +1,17 @@
 import crypto from "node:crypto";
 import { inject, injectable } from "tsyringe";
 import { TOKENS } from "../../../lib/di/tokens";
-import { ICacheProvider } from "../../../pkg/cache/cache.interface";
-import { AppError } from "../../../pkg/error/error";
-import { IGroup } from "../interface/group.interface";
-import { FriendListRepository } from "../repository/friend-list.repo";
-import { GroupRepository } from "../repository/group.repository";
-import { RequestRepository } from "../repository/request.repo";
-import { UserRepository } from "./../repository/user.repo";
 import {
   PaginatedData,
   PaginateDto,
 } from "../../../lib/interface/pagination.interface";
+import { AppError } from "../../../pkg/error/error";
+import { IGroup } from "../interface/group.interface";
+import { GroupRepository } from "../repository/group.repository";
 
 @injectable()
 export class GroupService {
-  private readonly friendsKey = "friends";
   constructor(
-    @inject(TOKENS.UserRepository)
-    private readonly userRepository: UserRepository,
-    @inject(TOKENS.CacheProvider)
-    private readonly cacheProvider: ICacheProvider,
-    @inject(TOKENS.RequestRepository)
-    private requestRepository: RequestRepository,
-    @inject(TOKENS.FriendListRepository)
-    private friendListRepository: FriendListRepository,
     @inject(TOKENS.GroupRepository)
     private groupRepository: GroupRepository,
   ) {}
@@ -52,7 +39,6 @@ export class GroupService {
     if (data.members) data.members?.push(userId);
     const group = await this.groupRepository.create({
       name: data.name,
-      roomId: crypto.randomUUID(),
       admins: data?.admins ? data.admins : [userId],
       members: data?.members ? data.members : [userId],
       createdBy: userId,
@@ -76,8 +62,8 @@ export class GroupService {
     };
     return { data, metaData };
   };
-  removeGroup = async (userId: string, roomId: string) => {
-    const group = await this.groupRepository.getOne({ roomId });
+  removeGroup = async (userId: string, groupId: string) => {
+    const group = await this.groupRepository.getOne({ _id: groupId });
     if (!group) {
       throw new AppError("group not found", 404);
     }
@@ -85,15 +71,15 @@ export class GroupService {
     if (group.createdBy.toString() !== userId) {
       throw new AppError("you're not authorize to delete this group", 403);
     }
-    await this.groupRepository.delete({ roomId });
+    await this.groupRepository.delete({ _id: groupId });
     //will delete all msgs related to this group later
   };
   updateGroupName = async (
     userId: string,
-    roomId: string,
+    groupId: string,
     data: Partial<IGroup>,
   ) => {
-    const group = await this.groupRepository.getOne({ roomId });
+    const group = await this.groupRepository.getOne({ _id: groupId });
     if (!group) {
       throw new AppError("group not found", 404);
     }
@@ -102,7 +88,7 @@ export class GroupService {
       throw new AppError("you're not authorize to change group's name", 403);
     }
     const updatedGroup = await this.groupRepository.update(
-      { roomId },
+      { _id: groupId },
       { $set: { name: data.name } },
       { returnDocument: "after" },
     );
@@ -111,9 +97,9 @@ export class GroupService {
   addMemberToGroup = async (
     userId: string,
     memberId: string,
-    roomId: string,
+    groupId: string,
   ) => {
-    const group = await this.groupRepository.getOne({ roomId });
+    const group = await this.groupRepository.getOne({ _id: groupId });
     if (!group) {
       throw new AppError("group not found", 404);
     }
@@ -124,7 +110,7 @@ export class GroupService {
     const isMember = group.members.some((id) => id.toString() === memberId);
     if (isMember) throw new AppError("this user is already a member", 409);
     const updated = await this.groupRepository.update(
-      { roomId },
+      { _id: groupId },
       { $addToSet: { members: memberId } },
       {
         returnDocument: "after",
@@ -136,9 +122,9 @@ export class GroupService {
   addNewAdminToGroup = async (
     userId: string,
     memberId: string,
-    roomId: string,
+    groupId: string,
   ) => {
-    const group = await this.groupRepository.getOne({ roomId });
+    const group = await this.groupRepository.getOne({ _id: groupId });
     if (!group) {
       throw new AppError("group not found", 404);
     }
@@ -161,7 +147,7 @@ export class GroupService {
       throw new AppError("this user is already an admin", 409);
 
     const updated = await this.groupRepository.update(
-      { roomId },
+      { _id: groupId },
       { $addToSet: { admins: memberId } },
       {
         returnDocument: "after",
@@ -170,8 +156,8 @@ export class GroupService {
 
     return updated;
   };
-  removeMember = async (userId: string, memberId: string, roomId: string) => {
-    const group = await this.groupRepository.getOne({ roomId });
+  removeMember = async (userId: string, memberId: string, groupId: string) => {
+    const group = await this.groupRepository.getOne({ _id: groupId });
     if (!group) {
       throw new AppError("group not found", 404);
     }
@@ -207,7 +193,7 @@ export class GroupService {
       pullFields.admins = memberId;
     }
     const updated = await this.groupRepository.update(
-      { roomId },
+      { _id: groupId },
       { $pull: pullFields },
       {
         returnDocument: "after",
@@ -216,8 +202,8 @@ export class GroupService {
 
     return updated;
   };
-  removeAdmin = async (userId: string, memberId: string, roomId: string) => {
-    const group = await this.groupRepository.getOne({ roomId });
+  removeAdmin = async (userId: string, memberId: string, groupId: string) => {
+    const group = await this.groupRepository.getOne({ _id: groupId });
     if (!group) {
       throw new AppError("group not found", 404);
     }
@@ -250,7 +236,7 @@ export class GroupService {
 
     const updated = await this.groupRepository.update(
       {
-        roomId,
+        _id: groupId,
       },
       { $pull: { admins: memberId } },
       { new: true },
@@ -258,8 +244,8 @@ export class GroupService {
 
     return updated;
   };
-  leaveGroup = async (userId: string, roomId: string) => {
-    const group = await this.groupRepository.getOne({ roomId });
+  leaveGroup = async (userId: string, groupId: string) => {
+    const group = await this.groupRepository.getOne({ _id: groupId });
     if (!group) {
       throw new AppError("group not found", 404);
     }
@@ -281,7 +267,7 @@ export class GroupService {
     }
 
     await this.groupRepository.update(
-      { roomId },
+      { _id: groupId },
       { $pull: pullFields },
       {
         returnDocument: "after",

@@ -20,10 +20,10 @@ export const usersResolver = async function (
   const page = Math.max(args.page ?? 1, 1);
   const limit = Math.min(Math.max(args.limit ?? 20, 1), 100);
 
-  const { users, metaData } = await userService.getProfiles(
+  const { data, metaData } = await userService.getProfiles(
     { q, page, limit },
     "6afa25abd2264095712e2297",
   );
 
-  return { users, metaData };
+  return { data, metaData };
 };

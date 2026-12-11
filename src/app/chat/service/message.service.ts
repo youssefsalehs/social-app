@@ -1,10 +1,10 @@
 import { inject, injectable } from "tsyringe";
 import { TOKENS } from "../../../lib/di/tokens";
 import { ICacheProvider } from "../../../pkg/cache/cache.interface";
-import { BlockListRepository } from "../repository/block-list.repo";
-import { FriendListRepository } from "../repository/friend-list.repo";
-import { RequestRepository } from "../repository/request.repo";
-import { UserRepository } from "./../repository/user.repo";
+import { BlockListRepository } from "../../user/repository/block-list.repo";
+import { FriendListRepository } from "../../user/repository/friend-list.repo";
+import { RequestRepository } from "../../user/repository/request.repo";
+import { UserRepository } from "../../user/repository/user.repo";
 @injectable()
 export class MessageService {
   private readonly friendsKey = "friends";

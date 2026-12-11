@@ -1,7 +1,7 @@
 import { injectable } from "tsyringe";
 import { AbstractRepository } from "../../../lib/db/abstract.repository";
-import { IGroup } from "../interface/group.interface";
-import Group from "../model/group.model";
+import { IGroup } from "../../chat/interface/group.interface";
+import Group from "../../chat/model/group.model";
 import { QueryFilter } from "mongoose";
 
 @injectable()

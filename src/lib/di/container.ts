@@ -27,12 +27,12 @@ import {
   nodemailerProvider,
 } from "../notification/init";
 import { TOKENS } from "./tokens";
-import { GroupRepository } from "../../app/user/repository/group.repository";
-import { MessageRepository } from "../../app/user/repository/message.repository";
-import { GroupService } from "../../app/user/service/group.service";
-import { MessageService } from "../../app/user/service/message.service";
-import { GroupController } from "../../app/user/controller/group.controller";
-import { MessageController } from "../../app/user/controller/message.controller";
+import { GroupRepository } from "../../app/chat/repository/group.repository";
+import { MessageRepository } from "../../app/chat/repository/message.repository";
+import { GroupService } from "../../app/chat/service/group.service";
+import { MessageService } from "../../app/chat/service/message.service";
+import { GroupController } from "../../app/chat/controller/group.controller";
+import { MessageController } from "../../app/chat/controller/message.controller";
 import { NotificationController } from "../../app/notification/controller/notification.controller";
 import { NotificationRepository } from "../../app/notification/repository/notification.repository";
 import { NotificationService } from "../../app/notification/service/notification.service";

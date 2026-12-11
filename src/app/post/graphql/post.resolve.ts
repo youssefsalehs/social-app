@@ -9,10 +9,10 @@ export const feedResolver = async function (
   const page = Math.max(args.page ?? 1, 1);
   const limit = Math.min(Math.max(args.limit ?? 20, 1), 50);
   const currentUserId = "6afa2ce8d2264095712e2298";
-  const { posts, metaData } = await postService.getPosts(currentUserId, {
+  const { data, metaData } = await postService.getPosts(currentUserId, {
     page,
     limit,
   });
 
-  return { posts, metaData };
+  return { data, metaData };
 };

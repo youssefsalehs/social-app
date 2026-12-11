@@ -1,0 +1,37 @@
+import { Router } from "express";
+import container from "../../lib/di/container";
+import { GroupController } from "./controller/group.controller";
+import { TOKENS } from "../../lib/di/tokens";
+import { guard } from "../../lib/auth/guard";
+import { validate } from "../../lib/validation/validate";
+import {
+  CreateGroupDto,
+  UpdateGroupNameDto,
+} from "./validation/group.validation";
+const groupController = container.resolve<GroupController>(
+  TOKENS.GroupController,
+);
+export const chatRouter = Router();
+chatRouter
+  .route("/group")
+  .post(guard, validate(CreateGroupDto), groupController.createGroup)
+  .get(guard, groupController.getGroupsList);
+
+chatRouter.delete("/group/:groupId", guard, groupController.removeGroup);
+chatRouter.patch(
+  "/group/:groupId/update-name",
+  guard,
+  validate(UpdateGroupNameDto),
+  groupController.updateGroupName,
+);
+chatRouter
+  .route("/group/:groupId/members/:userId")
+  .patch(guard, groupController.addMemberToGroup)
+  .delete(guard, groupController.removeMember);
+chatRouter
+  .route("/group/:groupId/admins/:userId")
+  .patch(guard, groupController.addNewAdminToGroup)
+  .delete(guard, groupController.removeAdmin);
+chatRouter
+  .route("/group/:groupId/leave-group")
+  .delete(guard, groupController.leaveGroup);
