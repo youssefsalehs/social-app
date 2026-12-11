@@ -1,24 +1,12 @@
 import { inject, injectable } from "tsyringe";
 import { TOKENS } from "../../../lib/di/tokens";
-import { ICacheProvider } from "../../../pkg/cache/cache.interface";
-import { BlockListRepository } from "../../user/repository/block-list.repo";
-import { FriendListRepository } from "../../user/repository/friend-list.repo";
-import { RequestRepository } from "../../user/repository/request.repo";
-import { UserRepository } from "../../user/repository/user.repo";
+import { IMessage } from "../interface/message.interface";
+import { MessageRepository } from "../repository/message.repository";
 @injectable()
 export class MessageService {
-  private readonly friendsKey = "friends";
   constructor(
-    @inject(TOKENS.UserRepository)
-    private readonly userRepository: UserRepository,
-    @inject(TOKENS.CacheProvider)
-    private readonly cacheProvider: ICacheProvider,
-    @inject(TOKENS.RequestRepository)
-    private requestRepository: RequestRepository,
-    @inject(TOKENS.FriendListRepository)
-    private friendListRepository: FriendListRepository,
-    @inject(TOKENS.BlockListRepository)
-    private blockListRepository: BlockListRepository,
+    @inject(TOKENS.MessageRepository)
+    private messageRepository: MessageRepository,
   ) {}
 
   //   private async paginate(
@@ -52,4 +40,12 @@ export class MessageService {
 
   //     return user;
   //   }
+  async saveMessge(data: IMessage) {
+    return await this.messageRepository.create({
+      from: data.from,
+      to: data.to,
+      text: data.text,
+      onModel: data.onModel,
+    });
+  }
 }
