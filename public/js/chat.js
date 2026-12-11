@@ -181,19 +181,6 @@ form.addEventListener("submit", async (e) => {
     if (!res.ok) return alert(res.error);
     // Group messages come back through the room broadcast; private ones too (sender room).
   });
-  await api(`/chat/message/${type}/${id}`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      authorization: `Bearer ${token}`,
-    },
-    body: JSON.stringify({
-      to: id,
-      from: me._id,
-      text,
-      onModel: type === "group" ? "Group" : "User",
-    }),
-  });
 
   input.value = "";
 });

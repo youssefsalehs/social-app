@@ -10,6 +10,8 @@ export function initSocket(server: HttpServer) {
   io.use(socketAuth);
   io.on("connection", (socket) => {
     console.log("new user connected", socket.id);
+    socket.join(`user:${socket.data.user.id}`);
+
     // io.emit("new_user_connected", { username: socket.data.user.username });
     socket.broadcast.emit("new_user_connected", {
       username: socket.data.user.username,
