@@ -39,7 +39,8 @@ chatRouter
 chatRouter
   .route("/group/:groupId/leave-group")
   .delete(guard, groupController.leaveGroup);
+//history
 chatRouter
-  .route("/message/:friendId")
+  .route("/message/private/:friendId")
   .get(guard, messageController.getMessages);
 // .post(guard, messageController.createMsg);

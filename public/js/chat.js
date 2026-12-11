@@ -19,7 +19,7 @@ const messagesEl = $("messages");
 const form = $("messageForm");
 const input = $("messageInput");
 const typingEl = $("typing");
-$("meName").textContent = me.userName;
+$("meName").textContent = me.username;
 
 function logout() {
   localStorage.clear();
@@ -82,7 +82,7 @@ function appendMessage(msg) {
     hour: "2-digit",
     minute: "2-digit",
   });
-  meta.textContent = mine ? time : `${msg.from.userName} · ${time}`;
+  meta.textContent = mine ? time : `${msg.from.username} · ${time}`;
 
   const text = document.createElement("div");
   text.textContent = msg.text; // textContent => safe from XSS
@@ -103,8 +103,8 @@ async function openChat(type, id, name) {
   messagesEl.innerHTML = "";
   // /api/user/messages/private/userId
   // /api/user/messages/group/groupId
-  const res = await api(`/user/messages/${type}/${id}`);
-  const messages = res.data.messages;
+  const res = await api(`/chat/message/${type}/${id}`);
+  const messages = res.data;
   (messages || []).forEach(appendMessage);
   input.focus();
 }
@@ -160,13 +160,13 @@ socket.on("typing", ({ from, groupId }) => {
     ? a?.type === "group" && a.id === groupId
     : a?.type === "private" && a.id === from._id;
   if (!relevant) return;
-  typingEl.textContent = `${from.userName} is typing...`;
+  typingEl.textContent = `${from.username} is typing...`;
   clearTimeout(typingTimer);
   typingTimer = setTimeout(() => (typingEl.textContent = ""), 1500);
 });
 
 // ---------- Send ----------
-form.addEventListener("submit", (e) => {
+form.addEventListener("submit", async (e) => {
   e.preventDefault();
   const text = input.value.trim();
   if (!text || !state.active) return;
@@ -181,6 +181,20 @@ form.addEventListener("submit", (e) => {
     if (!res.ok) return alert(res.error);
     // Group messages come back through the room broadcast; private ones too (sender room).
   });
+  await api(`/chat/message/${type}/${id}`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify({
+      to: id,
+      from: me._id,
+      text,
+      onModel: type === "group" ? "Group" : "User",
+    }),
+  });
+
   input.value = "";
 });
 
@@ -196,7 +210,7 @@ input.addEventListener("input", () => {
 (async function init() {
   const [res1, res2] = await Promise.all([
     api(`/user/friend-list/${me._id}`),
-    api("/user/group"),
+    api("/chat/group"),
   ]);
 
   state.friends = res1.data || [];

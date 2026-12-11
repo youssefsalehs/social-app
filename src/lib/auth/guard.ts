@@ -16,11 +16,16 @@ export const guard = async (
   next: NextFunction,
 ) => {
   try {
-    const token = req.cookies.access_token;
+    const authorization =
+      req.headers.authorization || req.headers.Authorization;
+
+    const token =
+      (authorization as string)?.split(" ")[1] ?? req.cookies.access_token;
 
     if (!token) {
       return next(new AppError("Authentication token missing.", 401));
     }
+
     const decoded = jwt.verify(token, env.jwt.accessSecret) as IUserPayload;
     const user = await User.findById(decoded.id);
 
