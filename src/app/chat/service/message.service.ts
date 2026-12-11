@@ -2,6 +2,10 @@ import { inject, injectable } from "tsyringe";
 import { TOKENS } from "../../../lib/di/tokens";
 import { IMessage } from "../interface/message.interface";
 import { MessageRepository } from "../repository/message.repository";
+import {
+  PaginatedData,
+  PaginateDto,
+} from "../../../lib/interface/pagination.interface";
 @injectable()
 export class MessageService {
   constructor(
@@ -9,43 +13,47 @@ export class MessageService {
     private messageRepository: MessageRepository,
   ) {}
 
-  //   private async paginate(
-  //     filter: Record<string, unknown>,
-  //     { page = 1, limit = 10 }: PaginateDto,
-  //   ): Promise<PaginatedBlocks<IBlockList>> {
-  //     const parsedPage = Math.max(1, Number(page) || 1);
-  //     const parsedLimit = Math.min(50, Number(limit) || 10);
-  //     const { blocks, total } = await this.blockListRepository.findPaginated(
-  //       filter,
-  //       page,
-  //       limit,
-  //     );
-  //     return {
-  //       blocks,
-  //       total,
-  //       page: parsedPage,
-  //       limit: parsedLimit,
-  //       totalPages: Math.ceil(total / limit),
-  //     };
-  //   }
-  //   private async findActiveUserOrThrow(userId: Types.ObjectId | string) {
-  //     const user = await this.userRepository.getOne({
-  //       _id: userId,
-  //       isDeleted: false,
-  //     });
+  private async paginate(
+    filter: Record<string, unknown>,
+    { page = 1, limit = 10 }: PaginateDto,
+  ): Promise<PaginatedData<IMessage>> {
+    const parsedPage = Math.max(1, Number(page) || 1);
+    const parsedLimit = Math.min(50, Number(limit) || 10);
+    const { messages: data, total } =
+      await this.messageRepository.findPaginated(filter, page, limit);
+    return {
+      data,
+      total,
+      page: parsedPage,
+      limit: parsedLimit,
+      totalPages: Math.ceil(total / limit),
+    };
+  }
 
-  //     if (!user) {
-  //       throw userErrors.userNotFound;
-  //     }
-
-  //     return user;
-  //   }
-  async saveMessge(data: IMessage) {
+  async saveMessge(data: Partial<IMessage>) {
     return await this.messageRepository.create({
       from: data.from,
       to: data.to,
       text: data.text,
       onModel: data.onModel,
     });
+  }
+  async getMessages(userId: string, friendId: string, query: PaginateDto) {
+    const { data, total, totalPages, limit, page } = await this.paginate(
+      {
+        $or: [
+          { to: friendId, from: userId },
+          { to: userId, from: friendId },
+        ],
+      },
+      query,
+    );
+    const metaData = {
+      total,
+      page,
+      limit,
+      totalPages,
+    };
+    return { data, metaData };
   }
 }

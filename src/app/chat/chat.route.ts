@@ -8,8 +8,12 @@ import {
   CreateGroupDto,
   UpdateGroupNameDto,
 } from "./validation/group.validation";
+import { MessageController } from "./controller/message.controller";
 const groupController = container.resolve<GroupController>(
   TOKENS.GroupController,
+);
+const messageController = container.resolve<MessageController>(
+  TOKENS.MessageController,
 );
 export const chatRouter = Router();
 chatRouter
@@ -35,3 +39,7 @@ chatRouter
 chatRouter
   .route("/group/:groupId/leave-group")
   .delete(guard, groupController.leaveGroup);
+chatRouter
+  .route("/message/:friendId")
+  .get(guard, messageController.getMessages);
+// .post(guard, messageController.createMsg);
