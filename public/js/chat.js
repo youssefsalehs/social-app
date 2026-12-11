@@ -8,6 +8,7 @@ const state = {
   groups: [],
   active: null, // { type: 'private' | 'group', id, name }
   unread: {}, // key -> count
+  online: new Set(),
 };
 const keyOf = (type, id) => `${type}:${id}`;
 
@@ -46,10 +47,10 @@ function renderLists() {
       state.active?.type === "private" && state.active.id === f.friend._id
         ? "active"
         : "";
-    li.innerHTML = `<span class="dot ${f.friend.online ? "on" : ""}"></span><span class="name"></span><span class="badge"></span>`;
+    li.innerHTML = `<span class="dot ${state.online.has(f.friend._id) ? "on" : ""}"></span><span class="name"></span><span class="badge"></span>`;
     li.querySelector(".name").textContent = f.friend.username;
     li.querySelector(".badge").textContent =
-      state.unread[keyOf("private", f._id)] || "";
+      state.unread[keyOf("private", f.friend._id)] || "";
     li.onclick = () => openChat("private", f.friend._id, f.friend.username);
     friendsList.appendChild(li);
   });
@@ -72,7 +73,6 @@ function renderLists() {
 
 function appendMessage(msg) {
   const div = document.createElement("div");
-  console.log(msg.from._id, me._id);
   const mine = msg.from._id === me._id;
   div.className = `msg ${mine ? "mine" : ""}`;
 
@@ -105,7 +105,7 @@ async function openChat(type, id, name) {
   // /api/user/messages/group/groupId
   const res = await api(`/chat/message/${type}/${id}`);
   const messages = res.data;
-  (messages || []).forEach(appendMessage);
+  ([...messages].reverse() || []).forEach(appendMessage);
   input.focus();
 }
 
@@ -115,6 +115,7 @@ const socket = io("http://localhost:5000", { auth: { token } });
 socket.on("connect", () => setStatus(true));
 socket.on("disconnect", () => setStatus(false));
 socket.on("connect_error", (err) => {
+  console.log(err.message);
   if (err.message === "UNAUTHORIZED") logout();
 });
 
@@ -142,11 +143,21 @@ function handleIncoming(type, msg) {
 socket.on("private:message", (msg) => handleIncoming("private", msg));
 socket.on("group:message", (msg) => handleIncoming("group", msg));
 
-socket.on("presence:online", ({ userId }) => setFriendOnline(userId, true));
-socket.on("presence:offline", ({ userId }) => setFriendOnline(userId, false));
-
+socket.on("presence:list", ({ online }) => {
+  state.online = new Set(online);
+  renderLists();
+});
+socket.on("presence:online", ({ userId }) => {
+  state.online.add(userId);
+  renderLists();
+});
+socket.on("presence:offline", ({ userId }) => {
+  state.online.delete(userId);
+  renderLists();
+});
 function setFriendOnline(userId, online) {
-  const f = state.friends.find((x) => x.id === userId);
+  const f = state.friends.find((x) => x.friend._id === userId);
+  console.log("friend in setFrienOnline", f);
   if (f) {
     f.online = online;
     renderLists();
@@ -158,9 +169,12 @@ socket.on("typing", ({ from, groupId }) => {
   const a = state.active;
   const relevant = groupId
     ? a?.type === "group" && a.id === groupId
-    : a?.type === "private" && a.id === from._id;
+    : a?.type === "private" && a.id === from.id;
   if (!relevant) return;
-  typingEl.textContent = `${from.username} is typing...`;
+  const isMe = from.username === me.username;
+  typingEl.textContent = isMe
+    ? "You are typing..."
+    : `${from.username} is typing...`;
   clearTimeout(typingTimer);
   typingTimer = setTimeout(() => (typingEl.textContent = ""), 1500);
 });

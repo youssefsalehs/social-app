@@ -11,7 +11,7 @@ export default function createApp() {
   app.use(cookieParser());
   app.use(express.static(path.join(__dirname, "..", "public"))); // FE pages
 
-  app.use(cors({ origin: ["http://localhost:5000"], credentials: true }));
+  app.use(cors({ origin: "*", credentials: true }));
   app.use(express.json());
   app.use("/api/v1", router);
 

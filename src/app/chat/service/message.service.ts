@@ -31,14 +31,27 @@ export class MessageService {
   }
 
   async saveMessge(data: Partial<IMessage>) {
-    return await this.messageRepository.create({
+    const createdMsg = await this.messageRepository.create({
       from: data.from,
       to: data.to,
       text: data.text,
       onModel: data.onModel,
     });
+    const msg = await this.messageRepository.getOne(
+      { _id: createdMsg?._id },
+      {},
+      {
+        path: "from",
+        select: "_id username profilePicture",
+      },
+    );
+    return msg;
   }
-  async getMessages(userId: string, friendId: string, query: PaginateDto) {
+  async getPrivateMessages(
+    userId: string,
+    friendId: string,
+    query: PaginateDto,
+  ) {
     const { data, total, totalPages, limit, page } = await this.paginate(
       {
         $or: [
@@ -46,6 +59,19 @@ export class MessageService {
           { to: userId, from: friendId },
         ],
       },
+      query,
+    );
+    const metaData = {
+      total,
+      page,
+      limit,
+      totalPages,
+    };
+    return { data, metaData };
+  }
+  async getGroupMessages(userId: string, groupId: string, query: PaginateDto) {
+    const { data, total, totalPages, limit, page } = await this.paginate(
+      { to: groupId },
       query,
     );
     const metaData = {

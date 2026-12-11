@@ -42,5 +42,9 @@ chatRouter
 //history
 chatRouter
   .route("/message/private/:friendId")
-  .get(guard, messageController.getMessages);
+  .get(guard, messageController.getPrivateMessages);
 // .post(guard, messageController.createMsg);
+
+chatRouter
+  .route("/message/group/:groupId")
+  .get(guard, messageController.getGroupMessages);
