@@ -14,6 +14,7 @@ import { TOKENS } from "../../../lib/di/tokens";
 import { CommentService } from "../../comment/service/comment.service";
 
 const commentService = container.resolve<CommentService>(TOKENS.CommentService);
+
 export const GQLPostCommentsType = new GraphQLObjectType({
   name: "PostCommentsResult",
   fields: () => ({
@@ -21,6 +22,7 @@ export const GQLPostCommentsType = new GraphQLObjectType({
     metaData: { type: GQLPaginationMetaType },
   }),
 });
+
 export const GQLPopulatedUserType = new GraphQLObjectType({
   name: "PopulatedUser",
   fields: () => ({
@@ -88,4 +90,13 @@ export const GQLFeedType = new GraphQLObjectType({
     posts: { type: new GraphQLList(GQLPostType) },
     metaData: { type: GQLPaginationMetaType },
   }),
+});
+
+export const GQLPostResponse = new GraphQLObjectType({
+  name: "PostResponse",
+  fields: {
+    message: { type: GraphQLString },
+    success: { type: GraphQLBoolean },
+    data: { type: GQLPostType },
+  },
 });

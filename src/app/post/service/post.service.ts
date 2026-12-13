@@ -98,7 +98,12 @@ export class PostService {
       userId: new Types.ObjectId(userId),
       media: mediaKeys,
     });
-    return post;
+    const returnedPost = await this.postRepository.getOne(
+      { _id: post?._id },
+      {},
+      { path: "userId", select: "username _id profilePicture" },
+    );
+    return returnedPost;
   };
 
   getPost = async (viewerId: string, postId: string) => {

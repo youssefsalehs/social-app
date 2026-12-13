@@ -1,5 +1,7 @@
 import {
+  GraphQLBoolean,
   GraphQLInt,
+  GraphQLNonNull,
   GraphQLObjectType,
   GraphQLSchema,
   GraphQLString,
@@ -7,8 +9,11 @@ import {
 import { createHandler } from "graphql-http/lib/use/express";
 import { GQLUsersType, GQLUserType } from "../app/user/graphql/user.type";
 import { userResolver, usersResolver } from "../app/user/graphql/user.resolve";
-import { GQLFeedType } from "../app/post/graphql/post.type";
-import { feedResolver } from "../app/post/graphql/post.resolve";
+import { GQLFeedType, GQLPostResponse } from "../app/post/graphql/post.type";
+import {
+  addPostResolver,
+  feedResolver,
+} from "../app/post/graphql/post.resolve";
 
 const query = new GraphQLObjectType({
   name: "RootQuery",
@@ -37,11 +42,29 @@ const query = new GraphQLObjectType({
     },
   },
 });
-
+const mutation = new GraphQLObjectType({
+  name: "RootMutation",
+  fields: {
+    addPost: {
+      resolve: addPostResolver,
+      type: GQLPostResponse,
+      args: {
+        content: { type: new GraphQLNonNull(GraphQLString) },
+        allowsComments: { type: new GraphQLNonNull(GraphQLBoolean) },
+      },
+    },
+  },
+});
 const schema = new GraphQLSchema({
   query: query,
+  mutation: mutation,
 });
 
 export const GQLHandler = createHandler({
   schema,
+  context: async (request) => {
+    return {
+      headers: request.headers,
+    };
+  },
 });
