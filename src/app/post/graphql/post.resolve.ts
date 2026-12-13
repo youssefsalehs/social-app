@@ -1,10 +1,9 @@
+import jwt, { JwtPayload } from "jsonwebtoken";
 import { env } from "../../../lib/config/env";
 import container from "../../../lib/di/container";
 import { TOKENS } from "../../../lib/di/tokens";
 import { AppError } from "../../../pkg/error/error";
-import { userNotAuthorized } from "../../user/errors";
 import { PostService } from "../service/post.service";
-import jwt, { JwtPayload } from "jsonwebtoken";
 const postService = container.resolve<PostService>(TOKENS.PostService);
 
 export const feedResolver = async function (
