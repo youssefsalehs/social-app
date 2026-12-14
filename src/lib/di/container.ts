@@ -7,6 +7,9 @@ import { CommentService } from "../../app/comment/service/comment.service";
 import { PostController } from "../../app/post/controller/post.controller";
 import { PostRepository } from "../../app/post/repository/post.repository";
 import { PostService } from "../../app/post/service/post.service";
+import { ReactionController } from "../../app/reaction/controller/reaction.controller";
+import { ReactionRepository } from "../../app/reaction/repository/reaction.repository";
+import { ReactionService } from "../../app/reaction/service/reaction.service";
 import { BlockListController } from "../../app/user/controller/block.controller";
 import { FriendListController } from "../../app/user/controller/friend.controller";
 import { RequestController } from "../../app/user/controller/request.controller";
@@ -49,6 +52,10 @@ container.registerSingleton<CommentService>(
   TOKENS.CommentService,
   CommentService,
 );
+container.registerSingleton<ReactionService>(
+  TOKENS.ReactionService,
+  ReactionService,
+);
 container.registerSingleton<RequestService>(
   TOKENS.RequestService,
   RequestService,
@@ -88,6 +95,10 @@ container.registerSingleton<CommentController>(
   TOKENS.CommentController,
   CommentController,
 );
+container.registerSingleton<ReactionController>(
+  TOKENS.ReactionController,
+  ReactionController,
+);
 
 container.registerSingleton<RequestController>(
   TOKENS.RequestController,
@@ -122,6 +133,10 @@ container.registerSingleton<PostRepository>(
 container.registerSingleton<CommentRepository>(
   TOKENS.CommentRepository,
   CommentRepository,
+);
+container.registerSingleton<ReactionRepository>(
+  TOKENS.ReactionRepository,
+  ReactionRepository,
 );
 container.registerSingleton<RequestRepository>(
   TOKENS.RequestRepository,
