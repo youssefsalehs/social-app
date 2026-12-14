@@ -39,3 +39,11 @@ export const guard = async (
     return next(new AppError("Invalid or expired token.", 401));
   }
 };
+
+export const GQLguard = async (context: any) => {
+  const authorization = context.headers.authorization;
+  const token = authorization.split(" ")[1];
+  if (!token) throw new AppError("Authentication token missing.", 401);
+  const payload = jwt.verify(token, env.jwt.accessSecret) as JwtPayload;
+  return payload;
+};
